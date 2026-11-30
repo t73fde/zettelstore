@@ -29,7 +29,6 @@ import (
 	"t73f.de/r/sxwebs/sxhtml"
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
-	"t73f.de/r/zsc/shtml"
 	"t73f.de/r/zsc/sz"
 	"t73f.de/r/zsc/sz/zmk"
 	"t73f.de/r/zsc/webapi"
@@ -139,11 +138,11 @@ func (wui *WebUI) url2html(text sx.String) sx.Object {
 	if u, errURL := url.Parse(text.GetValue()); errURL == nil {
 		if us := u.String(); us != "" {
 			return sx.MakeList(
-				shtml.SymA,
+				sxhtml.SymA,
 				sx.MakeList(
-					sx.Cons(shtml.SymAttrHref, sx.MakeString(us)),
-					sx.Cons(shtml.SymAttrTarget, sx.MakeString("_blank")),
-					sx.Cons(shtml.SymAttrRel, sx.MakeString("external noreferrer")),
+					sx.Cons(sxhtml.SymAttrHref, sx.MakeString(us)),
+					sx.Cons(sxhtml.SymAttrTarget, sx.MakeString("_blank")),
+					sx.Cons(sxhtml.SymAttrRel, sx.MakeString("external noreferrer")),
 				),
 				text)
 		}

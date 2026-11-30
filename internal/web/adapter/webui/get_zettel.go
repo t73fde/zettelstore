@@ -19,10 +19,10 @@ import (
 	"strings"
 
 	"t73f.de/r/sx"
+	"t73f.de/r/sxwebs/sxhtml"
 	zeroiter "t73f.de/r/zero/iter"
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
-	"t73f.de/r/zsc/shtml"
 	"t73f.de/r/zsc/sz"
 	"t73f.de/r/zsc/webapi"
 	"t73f.de/r/zsx"
@@ -138,7 +138,7 @@ func (wui *WebUI) bindLinks(
 	getTextTitle getTextTitleFunc,
 ) {
 	var varLinks = varPrefix + "-links"
-	var symOpen sx.Object = shtml.SymAttrOpen
+	var symOpen sx.Object = sxhtml.SymAttrOpen
 	switch wui.getConfig(rb.ctx, m, configKey) {
 	case "false":
 		rb.bindString(varLinks, sx.Nil())

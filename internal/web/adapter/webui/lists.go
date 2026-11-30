@@ -22,9 +22,9 @@ import (
 	"strings"
 
 	"t73f.de/r/sx"
+	"t73f.de/r/sxwebs/sxhtml"
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
-	"t73f.de/r/zsc/shtml"
 	"t73f.de/r/zsc/webapi"
 	"t73f.de/r/zsx"
 
@@ -173,8 +173,8 @@ func (wui *WebUI) transformRoleZettelList(ctx context.Context, roleZettel *useca
 
 func (wui *WebUI) prependZettelLink(sxZtl *sx.Pair, name string, u *webapi.URLBuilder) *sx.Pair {
 	link := sx.MakeList(
-		shtml.SymA,
-		sx.MakeList(sx.Cons(shtml.SymAttrHref, sx.MakeString(u.String()))),
+		sxhtml.SymA,
+		sx.MakeList(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(u.String()))),
 		sx.MakeString(name),
 	)
 	if sxZtl != nil {

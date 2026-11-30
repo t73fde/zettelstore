@@ -22,7 +22,6 @@ import (
 	"t73f.de/r/sxwebs/sxhtml"
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
-	"t73f.de/r/zsc/shtml"
 	"t73f.de/r/zsc/sz"
 	"t73f.de/r/zsc/webapi"
 
@@ -52,9 +51,9 @@ func (wui *WebUI) writeHTMLMetaValue(
 	case meta.TypeTimestamp:
 		if ts, ok := value.AsTime(); ok {
 			return sx.MakeList(
-				sxhtml.MakeSymbol("time"),
+				sxhtml.SymTIME,
 				sx.MakeList(
-					sx.Cons(sxhtml.MakeSymbol("datetime"), sx.MakeString(ts.Format("2006-01-02T15:04:05"))),
+					sx.Cons(sxhtml.SymAttrDatetime, sx.MakeString(ts.Format("2006-01-02T15:04:05"))),
 				),
 				sx.MakeList(sxhtml.SymNoEscape, sx.MakeString(ts.Format("2006-01-02&nbsp;15:04:05"))),
 			)
@@ -65,7 +64,7 @@ func (wui *WebUI) writeHTMLMetaValue(
 	case meta.TypeWord:
 		return wui.transformKeyValueText(key, value, string(value))
 	default:
-		return sx.MakeList(shtml.SymSTRONG, sx.MakeString("Unhandled type: "), sx.MakeString(kt.Name))
+		return sx.MakeList(sxhtml.SymSTRONG, sx.MakeString("Unhandled type: "), sx.MakeString(kt.Name))
 	}
 }
 
@@ -81,12 +80,12 @@ func (wui *WebUI) transformIdentifier(val meta.Value, getTextTitle getTextTitleF
 		ub := wui.NewURLBuilder('h').SetZid(zid)
 		attrs := sx.Nil()
 		if title != "" {
-			attrs = attrs.Cons(sx.Cons(shtml.SymAttrTitle, sx.MakeString(title)))
+			attrs = attrs.Cons(sx.Cons(sxhtml.SymAttrTitle, sx.MakeString(title)))
 		}
-		attrs = attrs.Cons(sx.Cons(shtml.SymAttrHref, sx.MakeString(ub.String())))
-		return sx.Nil().Cons(sx.MakeString(zid.String())).Cons(attrs).Cons(shtml.SymA)
+		attrs = attrs.Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(ub.String())))
+		return sx.Nil().Cons(sx.MakeString(zid.String())).Cons(attrs).Cons(sxhtml.SymA)
 	case found == 0:
-		return sx.MakeList(sxhtml.MakeSymbol("s"), text)
+		return sx.MakeList(sxhtml.SymS, text)
 	default: // case found < 0:
 		return text
 	}
@@ -96,7 +95,7 @@ var space = sx.MakeString(" ")
 
 func (wui *WebUI) transformIdentifierSet(vals iter.Seq[string], getTextTitle getTextTitleFunc) *sx.Pair {
 	var lb sx.ListBuilder
-	lb.Add(shtml.SymSPAN)
+	lb.Add(sxhtml.SymSPAN)
 	hadValue := false
 	for val := range vals {
 		if hadValue {
@@ -115,7 +114,7 @@ func (wui *WebUI) transformTagSet(key string, tags []string) *sx.Pair {
 	var lb sx.ListBuilder
 	for i, tag := range tags {
 		if i == 0 {
-			lb.Add(shtml.SymSPAN)
+			lb.Add(sxhtml.SymSPAN)
 		} else if i > 0 {
 			lb.Add(space)
 		}
@@ -142,8 +141,8 @@ func (wui *WebUI) transformKeyValuesText(key string, values []string, text strin
 
 func buildHref(ub *webapi.URLBuilder, text string) *sx.Pair {
 	return sx.MakeList(
-		shtml.SymA,
-		sx.MakeList(sx.Cons(shtml.SymAttrHref, sx.MakeString(ub.String()))),
+		sxhtml.SymA,
+		sx.MakeList(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(ub.String()))),
 		sx.MakeString(text),
 	)
 }

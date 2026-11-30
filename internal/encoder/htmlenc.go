@@ -63,8 +63,8 @@ func (he *htmlEncoder) WriteZettel(w io.Writer, zn *zettel.ParsedZettel) error {
 
 	var head sx.ListBuilder
 	head.AddN(
-		shtml.SymHead,
-		sx.Nil().Cons(sx.Nil().Cons(sx.Cons(sxhtml.MakeSymbol("charset"), sx.MakeString("utf-8")))).Cons(shtml.SymMeta),
+		sxhtml.SymHead,
+		sx.Nil().Cons(sx.Nil().Cons(sx.Cons(sxhtml.SymAttrCharset, sx.MakeString("utf-8")))).Cons(sxhtml.SymMeta),
 	)
 	head.ExtendBang(hm)
 	var sb strings.Builder
@@ -73,21 +73,21 @@ func (he *htmlEncoder) WriteZettel(w io.Writer, zn *zettel.ParsedZettel) error {
 	} else {
 		sb.Write(zn.Meta.Zid.Bytes())
 	}
-	head.Add(sx.MakeList(shtml.SymAttrTitle, sx.MakeString(sb.String())))
+	head.Add(sx.MakeList(sxhtml.SymAttrTitle, sx.MakeString(sb.String())))
 
 	var body sx.ListBuilder
-	body.Add(shtml.SymBody)
+	body.Add(sxhtml.SymBody)
 	if hasTitle {
-		body.Add(htitle.Cons(shtml.SymH1))
+		body.Add(htitle.Cons(sxhtml.SymH1))
 	}
 	body.ExtendBang(hast)
 	if hen != nil {
-		body.AddN(sx.Cons(shtml.SymHR, nil), hen)
+		body.AddN(sx.Cons(sxhtml.SymHR, nil), hen)
 	}
 
 	doc := sx.MakeList(
 		sxhtml.SymDoctype,
-		sx.MakeList(shtml.SymHTML, head.List(), body.List()),
+		sx.MakeList(sxhtml.SymHTML, head.List(), body.List()),
 	)
 
 	gen := sxhtml.NewGenerator().SetNewline()

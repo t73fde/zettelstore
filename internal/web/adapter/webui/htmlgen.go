@@ -20,6 +20,7 @@ import (
 	"strings"
 
 	"t73f.de/r/sx"
+	"t73f.de/r/sxwebs/sxhtml"
 	"t73f.de/r/zero/roster"
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
@@ -45,7 +46,7 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 
 	findA := func(obj sx.Object) (assoc, rest *sx.Pair) {
 		pair, isTag := sx.GetPair(obj)
-		if !isTag || !shtml.SymA.IsEqual(pair.Car()) {
+		if !isTag || !sxhtml.SymA.IsEqual(pair.Car()) {
 			return nil, nil
 		}
 		rest = pair.Tail()
@@ -71,9 +72,9 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 			a := zsx.GetAttributes(assoc)
 			a = a.Set("target", "_blank")
 			a = a.Add("rel", "external").Add("rel", "noreferrer")
-			return rest.Cons(shtml.EvaluateAttributes(a)).Cons(shtml.SymA)
+			return rest.Cons(shtml.EvaluateAttributes(a)).Cons(sxhtml.SymA)
 		}
-		hrefP := assoc.Assoc(shtml.SymAttrHref)
+		hrefP := assoc.Assoc(sxhtml.SymAttrHref)
 		if hrefP == nil {
 			return obj
 		}
@@ -92,8 +93,8 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 			if hasFragment {
 				u = u.SetFragment(fragment)
 			}
-			assoc = assoc.Cons(sx.Cons(shtml.SymAttrHref, sx.MakeString(u.String())))
-			return rest.Cons(assoc).Cons(shtml.SymA)
+			assoc = assoc.Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(u.String())))
+			return rest.Cons(assoc).Cons(sxhtml.SymA)
 
 		case sz.SymRefStateQuery:
 			ur, err := url.Parse(href.GetValue())
@@ -108,20 +109,20 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 			if q := urlQuery.Get(webapi.QueryKeyQuery); q != "" {
 				u = u.AppendQuery(q)
 			}
-			assoc = assoc.Cons(sx.Cons(shtml.SymAttrHref, sx.MakeString(u.String())))
-			return rest.Cons(assoc).Cons(shtml.SymA)
+			assoc = assoc.Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(u.String())))
+			return rest.Cons(assoc).Cons(sxhtml.SymA)
 
 		case sz.SymRefStateBased:
 			u := builder.NewURLBuilder('/')
-			assoc = assoc.Cons(sx.Cons(shtml.SymAttrHref, sx.MakeString(u.String()+href.GetValue()[1:])))
-			return rest.Cons(assoc).Cons(shtml.SymA)
+			assoc = assoc.Cons(sx.Cons(sxhtml.SymAttrHref, sx.MakeString(u.String()+href.GetValue()[1:])))
+			return rest.Cons(assoc).Cons(sxhtml.SymA)
 		}
 		return obj
 	})
 
 	rebind(th, zsx.SymEmbed, func(obj sx.Object) sx.Object {
 		pair, isPair := sx.GetPair(obj)
-		if !isPair || !shtml.SymIMG.IsEqual(pair.Car()) {
+		if !isPair || !sxhtml.SymIMG.IsEqual(pair.Car()) {
 			return obj
 		}
 		attr, isPair := sx.GetPair(pair.Tail().Car())
@@ -132,7 +133,7 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 		if !isAttr {
 			return obj
 		}
-		srcP := attr.Assoc(shtml.SymAttrSrc)
+		srcP := attr.Assoc(sxhtml.SymAttrSrc)
 		if srcP == nil {
 			return obj
 		}
@@ -145,8 +146,8 @@ func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerato
 			return obj
 		}
 		u := builder.NewURLBuilder('z').SetZid(zid)
-		imgAttr := attr.Cons(sx.Cons(shtml.SymAttrSrc, sx.MakeString(u.String())))
-		return pair.Tail().Tail().Cons(imgAttr).Cons(shtml.SymIMG)
+		imgAttr := attr.Cons(sx.Cons(sxhtml.SymAttrSrc, sx.MakeString(u.String())))
+		return pair.Tail().Tail().Cons(imgAttr).Cons(sxhtml.SymIMG)
 	})
 
 	return &htmlGenerator{
