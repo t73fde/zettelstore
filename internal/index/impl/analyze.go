@@ -211,7 +211,7 @@ func (za *zettelAnalyzer) VisitItAfter(*sx.Pair, *sx.Pair) {}
 
 func (za *zettelAnalyzer) addRef(ref *sx.Pair) {
 	switch sym, refValue := zsx.GetReference(ref); sym {
-	case sz.SymRefStateZettel:
+	case sz.SymRefStateZettel, sz.SymRefStateFound:
 		zidValue, fragment, found := strings.Cut(refValue, "#")
 		if found {
 			za.addString(fragment)

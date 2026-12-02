@@ -144,7 +144,8 @@ func (uc *Query) processItemsDirective(
 		for ln := range collect.Order(zn.Blocks).Pairs() {
 			_, ref, _ := zsx.GetLink(ln.Head())
 			refSym, refVal := zsx.GetReference(ref)
-			if sz.SymRefStateZettel.IsEqualSymbol(refSym) {
+			if sz.SymRefStateZettel.IsEqualSymbol(refSym) ||
+				sz.SymRefStateFound.IsEqualSymbol(refSym) {
 				val, _ := sz.SplitFragment(refVal)
 				if collectedZid, err2 := id.Parse(val); err2 == nil {
 					collectedMeta := uc.port.FindMeta(ctx, collectedZid)

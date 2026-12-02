@@ -45,14 +45,12 @@ func (e *evaluator) evalLink(node *sx.Pair) *sx.Pair {
 	if errors.Is(err, &box.ErrNotAllowed{}) {
 		return zsx.MakeFormat(zsx.SymFormatSpan, attrs, newInlines)
 	}
-	if err != nil {
-		return zsx.MakeLink(attrs, zsx.MakeReference(sz.SymRefStateBroken, refVal), newInlines)
+	if err == nil {
+		ref = zsx.MakeReference(sz.SymRefStateFound, refVal)
+	} else {
+		ref = zsx.MakeReference(sz.SymRefStateBroken, refVal)
 	}
-
-	if newInlines != inlines {
-		return zsx.MakeLink(attrs, ref, newInlines)
-	}
-	return node
+	return zsx.MakeLink(attrs, ref, newInlines)
 }
 
 func (e *evaluator) evalEmbed(en *sx.Pair) *sx.Pair {
@@ -63,27 +61,26 @@ func (e *evaluator) evalEmbed(en *sx.Pair) *sx.Pair {
 	if errText := e.checkMaxTransclusions(ref); errText != nil {
 		return errText
 	}
-
-	if !sz.SymRefStateZettel.IsEqualSymbol(refSym) {
-		switch refSym {
-		case zsx.SymRefStateInvalid, sz.SymRefStateBroken:
-			e.transcludeCount++
-			return createInlineErrorImage(attrs, inlines)
-		case zsx.SymRefStateSelf:
-			e.transcludeCount++
-			return createInlineErrorText(ref, "Self embed reference")
-		case sz.SymRefStateFound, zsx.SymRefStateExternal:
-			return en
-		case zsx.SymRefStateHosted, sz.SymRefStateBased:
-			if n := createLocalEmbedded(attrs, ref, refVal, inlines); n != nil {
-				return n
-			}
-			return en
-		case sz.SymRefStateQuery:
-			return createInlineErrorText(ref, "Query reference not allowed here")
-		default:
-			return createInlineErrorText(ref, "Illegal inline state "+refSym.GetValue())
+	switch refSym {
+	case sz.SymRefStateZettel, sz.SymRefStateFound:
+		// Do nothing, continue at end of switch
+	case zsx.SymRefStateInvalid, sz.SymRefStateBroken:
+		e.transcludeCount++
+		return createInlineErrorImage(attrs, inlines)
+	case zsx.SymRefStateSelf:
+		e.transcludeCount++
+		return createInlineErrorText(ref, "Self embed reference")
+	case sz.SymRefStateFound, zsx.SymRefStateExternal:
+		return en
+	case zsx.SymRefStateHosted, sz.SymRefStateBased:
+		if n := createLocalEmbedded(attrs, ref, refVal, inlines); n != nil {
+			return n
 		}
+		return en
+	case sz.SymRefStateQuery:
+		return createInlineErrorText(ref, "Query reference not allowed here")
+	default:
+		return createInlineErrorText(ref, "Illegal inline state "+refSym.GetValue())
 	}
 
 	zid := mustParseZid(ref, refVal)

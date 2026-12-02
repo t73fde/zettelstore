@@ -59,25 +59,25 @@ func (e *evaluator) evalTransclusion(tn *sx.Pair) *sx.Pair {
 	if errText := e.checkMaxTransclusions(ref); errText != nil {
 		return makeBlock(errText)
 	}
-	if !sz.SymRefStateZettel.IsEqualSymbol(refSym) {
-		switch refSym {
-		case zsx.SymRefStateInvalid, sz.SymRefStateBroken:
-			e.transcludeCount++
-			return makeBlock(createInlineErrorText(ref, "Invalid or broken transclusion reference"))
-		case zsx.SymRefStateSelf:
-			e.transcludeCount++
-			return makeBlock(createInlineErrorText(ref, "Self transclusion reference"))
-		case sz.SymRefStateFound, zsx.SymRefStateExternal:
-			return tn
-		case zsx.SymRefStateHosted, sz.SymRefStateBased:
-			return makeBlock(e.evalEmbed(zsx.MakeEmbed(attrs, ref, "", text)))
-		case sz.SymRefStateQuery:
-			e.transcludeCount++
-			return e.evalQueryTransclusion(refVal)
-		default:
-			return makeBlock(createInlineErrorText(
-				ref, "Unknown transclusion reference symbol "+refSym.GetValue()))
-		}
+	switch refSym {
+	case sz.SymRefStateZettel, sz.SymRefStateFound:
+		// Do nothing, continue at end of switch
+	case zsx.SymRefStateInvalid, sz.SymRefStateBroken:
+		e.transcludeCount++
+		return makeBlock(createInlineErrorText(ref, "Invalid or broken transclusion reference"))
+	case zsx.SymRefStateSelf:
+		e.transcludeCount++
+		return makeBlock(createInlineErrorText(ref, "Self transclusion reference"))
+	case sz.SymRefStateFound, zsx.SymRefStateExternal:
+		return tn
+	case zsx.SymRefStateHosted, sz.SymRefStateBased:
+		return makeBlock(e.evalEmbed(zsx.MakeEmbed(attrs, ref, "", text)))
+	case sz.SymRefStateQuery:
+		e.transcludeCount++
+		return e.evalQueryTransclusion(refVal)
+	default:
+		return makeBlock(createInlineErrorText(
+			ref, "Unknown transclusion reference symbol "+refSym.GetValue()))
 	}
 
 	zid := mustParseZid(ref, refVal)
