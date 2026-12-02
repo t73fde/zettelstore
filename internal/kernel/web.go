@@ -169,6 +169,7 @@ func (ws *webService) Start(kern *Kernel) error {
 
 	sd := server.ConfigData{
 		Log:              ws.logger,
+		LogRecover:       kern.LogRecover,
 		ListenAddr:       listenAddr,
 		BaseURL:          baseURL,
 		URLPrefix:        urlPrefix,

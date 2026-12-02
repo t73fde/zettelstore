@@ -42,6 +42,7 @@ type webServer struct {
 // ConfigData contains the data needed to configure a server.
 type ConfigData struct {
 	Log              *slog.Logger
+	LogRecover       func(string, any)
 	ListenAddr       string
 	BaseURL          string
 	URLPrefix        string
@@ -66,6 +67,7 @@ func New(sd ConfigData) Server {
 
 	rd := routerData{
 		log:            sd.Log,
+		logRecover:     sd.LogRecover,
 		urlPrefix:      sd.URLPrefix,
 		maxRequestSize: sd.MaxRequestSize,
 		auth:           sd.Auth,

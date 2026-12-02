@@ -43,6 +43,7 @@ var mapMethod = map[string]Method{
 // httpRouter handles all routing for zettelstore.
 type httpRouter struct {
 	log           *slog.Logger
+	logRecover    func(string, any)
 	urlPrefix     string
 	auth          auth.TokenManager
 	loopbackIdent string
@@ -59,6 +60,7 @@ type httpRouter struct {
 
 type routerData struct {
 	log            *slog.Logger
+	logRecover     func(string, any)
 	urlPrefix      string
 	maxRequestSize int64
 	auth           auth.TokenManager
@@ -70,6 +72,7 @@ type routerData struct {
 // initializeRouter creates a new, empty router with the given root handler.
 func (rt *httpRouter) initializeRouter(rd routerData) {
 	rt.log = rd.log
+	rt.logRecover = rd.logRecover
 	rt.urlPrefix = rd.urlPrefix
 	rt.auth = rd.auth
 	rt.loopbackIdent = rd.loopbackIdent
@@ -164,11 +167,25 @@ func (rt *httpRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if ok && mh != nil {
 		if handler := mh[method]; handler != nil {
 			r.URL.Path = "/" + match[2]
-			handler.ServeHTTP(w, rt.addUserContext(r))
+			rt.serveHandler(w, r, handler)
 			return
 		}
 	}
 	http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
+}
+
+func (rt *httpRouter) serveHandler(w http.ResponseWriter, r *http.Request, handler http.Handler) {
+	defer func() {
+		if rec := recover(); rec != nil {
+			if rec == http.ErrAbortHandler {
+				panic(rec) // intentional abort signal of net/http: pass it on.
+			}
+			rt.logRecover("WEB    Handler", rec)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		}
+	}()
+
+	handler.ServeHTTP(w, rt.addUserContext(r))
 }
 
 func (rt *httpRouter) addUserContext(r *http.Request) *http.Request {
