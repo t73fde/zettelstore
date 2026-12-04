@@ -49,11 +49,11 @@ func (mgr *Manager) Location() string {
 
 // CanCreateZettel returns true, if box could possibly create a new zettel.
 func (mgr *Manager) CanCreateZettel(ctx context.Context) bool {
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return false
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	if CreateBox, isCreateBox := mgr.boxes[0].(box.CreateBox); isCreateBox {
 		return CreateBox.CanCreateZettel(ctx)
 	}
@@ -63,11 +63,11 @@ func (mgr *Manager) CanCreateZettel(ctx context.Context) bool {
 // CreateZettel creates a new zettel.
 func (mgr *Manager) CreateZettel(ctx context.Context, ztl box.Zettel) (id.Zid, error) {
 	mgr.mgrLogger.Debug("CreateZettel")
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return id.Invalid, err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	if createBox, isCreateBox := mgr.boxes[0].(box.CreateBox); isCreateBox {
 		ztl.Meta = mgr.cleanMetaProperties(ztl.Meta)
 		zid, err := createBox.CreateZettel(ctx, ztl)
@@ -82,11 +82,11 @@ func (mgr *Manager) CreateZettel(ctx context.Context, ztl box.Zettel) (id.Zid, e
 // GetZettel retrieves a specific zettel.
 func (mgr *Manager) GetZettel(ctx context.Context, zid id.Zid) (box.Zettel, error) {
 	mgr.mgrLogger.Debug("GetZettel", "zid", zid)
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return box.Zettel{}, err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	return mgr.getZettel(ctx, zid)
 }
 func (mgr *Manager) getZettel(ctx context.Context, zid id.Zid) (box.Zettel, error) {
@@ -105,11 +105,11 @@ func (mgr *Manager) getZettel(ctx context.Context, zid id.Zid) (box.Zettel, erro
 // GetAllZettel retrieves a specific zettel from all managed boxes.
 func (mgr *Manager) GetAllZettel(ctx context.Context, zid id.Zid) (result []box.Zettel, _ error) {
 	mgr.mgrLogger.Debug("GetAllZettel", "zid", zid)
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return nil, err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	for _, p := range mgr.boxes {
 		if z, err := p.GetZettel(ctx, zid); err == nil {
 			mgr.Enrich(ctx, z.Meta, p.Name())
@@ -125,11 +125,11 @@ func (mgr *Manager) GetAllZettel(ctx context.Context, zid id.Zid) (result []box.
 // FetchZids returns the set of all zettel identifer managed by the box.
 func (mgr *Manager) FetchZids(ctx context.Context) (map[id.Zid]struct{}, error) {
 	mgr.mgrLogger.Debug("FetchZids")
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return nil, err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	return mgr.fetchZids(ctx)
 }
 func (mgr *Manager) fetchZids(ctx context.Context) (map[id.Zid]struct{}, error) {
@@ -188,11 +188,11 @@ func (mgr *Manager) SelectMeta(
 	q *box.Query,
 ) ([]*meta.Meta, error) {
 	mgr.mgrLogger.Debug("SelectMeta", "query", q)
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return nil, err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 
 	compSearch := q.RetrieveAndCompile(ctx, mgr.index, metaList)
 	if result := compSearch.Result(); result != nil {
@@ -237,11 +237,11 @@ func (mgr *Manager) SelectMeta(
 
 // CanUpdateZettel returns true, if box could possibly update the given zettel.
 func (mgr *Manager) CanUpdateZettel(ctx context.Context, zettel box.Zettel) bool {
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return false
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	if updateBox, isUpdateBox := mgr.boxes[0].(box.UpdateBox); isUpdateBox {
 		return updateBox.CanUpdateZettel(ctx, zettel)
 	}
@@ -252,6 +252,8 @@ func (mgr *Manager) CanUpdateZettel(ctx context.Context, zettel box.Zettel) bool
 // UpdateZettel updates an existing zettel.
 func (mgr *Manager) UpdateZettel(ctx context.Context, zettel box.Zettel) error {
 	mgr.mgrLogger.Debug("UpdateZettel", "zid", zettel.Meta.Zid)
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return err
 	}
@@ -271,11 +273,11 @@ func (mgr *Manager) updateZettel(ctx context.Context, zettel box.Zettel) error {
 
 // CanDeleteZettel returns true, if box could possibly delete the given zettel.
 func (mgr *Manager) CanDeleteZettel(ctx context.Context, zid id.Zid) bool {
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return false
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	for _, p := range mgr.boxes {
 		if deleteBox, isDeleteBox := p.(box.DeleteBox); isDeleteBox && deleteBox.CanDeleteZettel(ctx, zid) {
 			return true
@@ -287,11 +289,11 @@ func (mgr *Manager) CanDeleteZettel(ctx context.Context, zid id.Zid) bool {
 // DeleteZettel removes the zettel from the box.
 func (mgr *Manager) DeleteZettel(ctx context.Context, zid id.Zid) error {
 	mgr.mgrLogger.Debug("DeleteZettel", "zid", zid)
+	mgr.mgrMx.RLock() // need to cover checkContinue, b/c after checkContinue the manager might be stopped.
+	defer mgr.mgrMx.RUnlock()
 	if err := mgr.checkContinue(ctx); err != nil {
 		return err
 	}
-	mgr.mgrMx.RLock()
-	defer mgr.mgrMx.RUnlock()
 	for _, p := range mgr.boxes {
 		if deleteBox, isDeleteBox := p.(box.DeleteBox); isDeleteBox {
 			err := deleteBox.DeleteZettel(ctx, zid)
