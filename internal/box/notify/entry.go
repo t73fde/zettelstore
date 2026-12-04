@@ -106,7 +106,6 @@ func calcContentExt(syntax meta.Value, isZettelFileSyntax func(string) bool) str
 		return extZettel
 	}
 	return string(syntax)
-
 }
 
 func (e *DirEntry) calcBaseName(name string) string {
@@ -114,5 +113,4 @@ func (e *DirEntry) calcBaseName(name string) string {
 		return e.Zid.String()
 	}
 	return name[0 : len(name)-len(filepath.Ext(name))]
-
 }
