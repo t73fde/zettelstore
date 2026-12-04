@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261126132606
+modified: 20261204143145
 
 Zettelstore must store its zettel somewhere.
 In most cases you want to store your zettel as files in a directory.
@@ -23,7 +23,7 @@ The following box URIs are supported:
 ; [!dir|''dir://DIR'']
 : Specifies a directory where zettel files are stored.
   ''DIR'' specifies the path to the directory.
-  You can use a relative file path, such as ''./zettel'' (&rarr; URI is ''dir://./zettel''), but in most cases an absolute file path is recommended, e.g. ''/home/user/zettel''.
+  You can use a relative file path, such as ''./zettel'' (&rarr; URI is ''dir:./zettel''), but in most cases an absolute file path is recommended, e.g. ''/home/user/zettel''.
 
   The directory must exist before starting Zettelstore[^There is one exception: when Zettelstore is [[started without any parameter|00001004050000]], e.g. via double-clicking its icon, a directory called ''./zettel'' will be created.].
 

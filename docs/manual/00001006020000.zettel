@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261121201152
+modified: 20261204141221
 
 Although you are free to define your own metadata, by using any key (according to the [[syntax|00001006010000]]), some keys have a special meaning that is enforced by Zettelstore.
 See the computed [[list of supported metadata keys|00000000000090]] for details.
@@ -163,10 +163,6 @@ The following list describes the supported metadata keys in alphabetical order.
   Can be used for selecting zettel.
   See [[supported zettel roles|00001006020100]].
   If not given, it is ignored.
-; [!see-also|''see-also'']
-: References other zettel that might be relevant.
-  The WebUI renders these zettel as an unordered list under the heading ""See also"".
-
 ; [!see-also|''see-also'']
 : A set of [[zettel identifiers|00001006050000]] of zettel that belong to an extended context of this zettel, possibly of a different topic.
   It is a systematic alternative to a list of references in the content of the zettel.

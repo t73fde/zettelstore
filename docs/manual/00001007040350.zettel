@@ -4,7 +4,7 @@ role: manual
 tags: #manual #zettelmarkup #zettelstore
 syntax: zmk
 created: 20210810155955
-modified: 20220218133206
+modified: 20261204142444
 
 A mark allows to name a point within a zettel.
 This is useful if you want to reference some content in a zettel, either with a [[link|00001007040310]] or with an [[inline-mode transclusion|00001007040324]].
@@ -18,5 +18,5 @@ The mark element ends with a right square bracket.
 Examples:
 * ``[!]`` is a mark without a name, the empty mark.
 * ``[!mark]`` is a mark with the name ""mark"".
-* ``[!|some text]``is the empty mark with ""some text"".
-* ``[!mark|some text]``is a mark with the name ""mark"" and with ""some text"" that is marked.
+* ``[!|some text]`` is the empty mark with ""some text"".
+* ``[!mark|some text]`` is a mark with the name ""mark"" and with ""some text"" that is marked.

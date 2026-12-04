@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210510141304
-modified: 20251218182847
+modified: 20261204142346
 
 ; [!bye|''bye'']
 : Closes the connection to the administrator console.
@@ -77,7 +77,7 @@ modified: 20251218182847
 ; [!refresh|''refresh'']
 : Refresh all internal data about zettel.
 ; [!restart|''restart SERVICE'']
-: Restart the given service and all other that depend on this.
+: Restart the given service and all others that depend on this.
 ; [!services|''services'']
 : Displays a list of all available services and their current status.
 ; [!set-config|''set-config SERVICE KEY VALUE'']

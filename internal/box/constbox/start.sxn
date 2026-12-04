@@ -12,6 +12,6 @@
 ;;;----------------------------------------------------------------------------
 
 ;;; This zettel is the start of the loading sequence for Sx code used in the
-;;; Zettelstore. Via the precursor metadata, dependend zettel are evaluated
+;;; Zettelstore. Via the predecessor metadata, dependent zettel are evaluated
 ;;; before this zettel. You must always depend, directly or indirectly on the
 ;;; "Zettelstore Sxn Base Code" zettel. It provides the base definitions.

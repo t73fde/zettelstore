@@ -4,7 +4,7 @@ role: manual
 tags: #manual #zettelstore
 syntax: zmk
 created: 20220803170112
-modified: 20261126123250
+modified: 20261204142532
 
 === Welcome Zettel
 * **Problem:** You want to put your Zettelstore into the public and need a starting zettel for your users.
@@ -34,7 +34,7 @@ modified: 20261126123250
 
   But first, create a zettel containing the needed CSS: give it any title, its role is preferably ""configuration"" (but this is not a must).
   Its [[''syntax''|00001006020000#syntax]] must be set to ""[[css|00001008000000#css]]"".
-  The content must contain the role-specific CSS code, for example ``body {background-color: #FFFFD0}``for a background in a light yellow color.
+  The content must contain the role-specific CSS code, for example ``body {background-color: #FFFFD0}`` for a background in a light yellow color.
 
   Let's assume, the newly created CSS zettel got the identifier ''20220825200100''.
 

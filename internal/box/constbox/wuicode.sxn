@@ -39,11 +39,11 @@
 ;; wui-link takes a link (title . url) and returns a HTML reference.
 (defun wui-link (q) (wui-href (cdr q) (car q)))
 
-;; wui-item-link taks a pair (text . url) and returns a HTML link inside
+;; wui-item-link takes a pair (text . url) and returns a HTML link inside
 ;; a list item.
 (defun wui-item-link (q) `(li ,(wui-link q)))
 
-;; wui-tdata-link taks a pair (text . url) and returns a HTML link inside
+;; wui-tdata-link takes a pair (text . url) and returns a HTML link inside
 ;; a table data item.
 (defun wui-tdata-link (q) `(td ,(wui-link q)))
 
