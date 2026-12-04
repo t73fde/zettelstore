@@ -348,12 +348,12 @@ func (cs *configService) MinZidSearchDigits() int {
 
 // IsZettelFileSyntax returns true, if zettel with given syntax should be stored in a .zettel file.
 func (cs *configService) IsZettelFileSyntax(syntax string) bool {
-	if syntax == "*" {
-		return true
-	}
 	if zfs := cs.GetCurConfig(keyZettelFileSyntax); zfs != nil {
 		if syntaxSet, ok := zfs.(roster.Roster[string]); ok {
-			return syntaxSet.Contains(syntax)
+			if syntaxSet.Contains(syntax) {
+				return true
+			}
+			return syntaxSet.Contains("*")
 		}
 	}
 	return false
