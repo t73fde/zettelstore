@@ -97,20 +97,33 @@ func contentExtWithMeta(syntax meta.Value, content zettel.Content) string {
 	return string(syntax)
 }
 
-func calcContentExt(syntax meta.Value, isZettelFileSyntax func(string) bool) string {
-	switch syntax {
-	case meta.ValueSyntaxNone, meta.ValueSyntaxZmk:
-		return extZettel
-	}
-	if isZettelFileSyntax(string(syntax)) {
-		return extZettel
-	}
-	return string(syntax)
-}
-
 func (e *DirEntry) calcBaseName(name string) string {
 	if name == "" {
 		return e.Zid.String()
 	}
 	return name[0 : len(name)-len(filepath.Ext(name))]
+}
+
+func calcContentExt(syntax meta.Value, isZettelFileSyntax func(string) bool) string {
+	switch syntax {
+	case meta.ValueSyntaxNone, meta.ValueSyntaxZmk:
+		return extZettel
+	}
+	syn := string(syntax)
+	if isZettelFileSyntax(syn) {
+		return extZettel
+	}
+
+	// Check for valid extension
+	const maxExtLen = 16
+	if len(syn) == 0 || len(syn) > maxExtLen {
+		return meta.ValueSyntaxPlain
+	}
+	for i := 0; i < len(syn); i++ {
+		ch := syn[i]
+		if (ch < 'a' || ch > 'z') && (ch < '0' || ch > '9') {
+			return meta.ValueSyntaxPlain
+		}
+	}
+	return syn
 }
