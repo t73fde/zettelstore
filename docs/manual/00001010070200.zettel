@@ -4,7 +4,7 @@ role: manual
 tags: #authorization #configuration #manual #security #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20251218191106
+modified: 20261204193713
 
 For every zettel you can specify under which condition the zettel is visible to others.
 This is controlled with the metadata key [[''visibility''|00001006020000#visibility]].
@@ -17,7 +17,7 @@ The following values are supported:
 
   This is the default value for [[''default-visibility''|00001004020000#default-visibility]].
 ; [!creator|""creator""]
-: Only an authenticated user who is allowed to create new zettel can access the zettel.
+: Every authenticated user can access the zettel, including users with user role creator.
 ; [!owner|""owner""]
 : Only the owner of the Zettelstore can access the zettel.
 

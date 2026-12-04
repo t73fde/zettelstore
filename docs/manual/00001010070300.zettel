@@ -4,7 +4,7 @@ role: manual
 tags: #authorization #configuration #manual #security #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20220214175212
+modified: 20261204194131
 
 Every user is associated with some basic privileges.
 These are specified in the [[user zettel|00001010040200]] with the key ''user-role''.
@@ -17,13 +17,14 @@ The following values are supported:
 : The user is allowed to create new zettel and to change existing zettel.
 ; [!creator|""creator""]
 : The user is only allowed to create new zettel.
+  It is allowed to read zettel with [[visibility|00001010070200]] ""creator""
   It is also allowed to change its own user zettel.
 
 There are two other user roles, implicitly defined:
 
 ; The anonymous user
 : This role is assigned to any user that is not authenticated.
-  Can only read zettel with visibility [[public|00001010070200]], but cannot change them.
+  Can only read zettel with visibility ""public"", but cannot change them.
 ; The owner
 : The user that is configured to be the owner of the Zettelstore.
   Does not need to specify a user role in its user zettel.
