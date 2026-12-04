@@ -191,10 +191,14 @@ func (sr *Result) And(other *Result) {
 	if sr.frozen {
 		panic("And operation on frozen Result")
 	}
-	for zid := range sr.base {
-		if _, found := other.base[zid]; !found {
-			delete(sr.base, zid)
+	if other.base != nil {
+		for zid := range sr.base {
+			if _, found := other.base[zid]; !found {
+				delete(sr.base, zid)
+			}
 		}
+	} else {
+		sr.base = nil
 	}
 	sr.partial = sr.partial || other.partial
 }
@@ -205,8 +209,12 @@ func (sr *Result) Or(other *Result) {
 	if sr.frozen {
 		panic("Or operation on frozen Result")
 	}
-	for zid := range other.base {
-		sr.base[zid] = struct{}{}
+	if sr.base != nil {
+		for zid := range other.base {
+			sr.base[zid] = struct{}{}
+		}
+	} else {
+		sr.base = maps.Clone(other.base)
 	}
 	sr.partial = sr.partial || other.partial
 }
