@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/pprof"
+	"net/url"
 	"regexp"
 	rtprf "runtime/pprof"
 	"strings"
@@ -38,6 +39,13 @@ var mapMethod = map[string]Method{
 	http.MethodPost:   MethodPost,
 	http.MethodPut:    MethodPut,
 	http.MethodDelete: MethodDelete,
+}
+var mapMethodInverse = map[Method]string{}
+
+func init() {
+	for k, v := range mapMethod {
+		mapMethodInverse[v] = k
+	}
 }
 
 // httpRouter handles all routing for zettelstore.
@@ -142,17 +150,22 @@ func (rt *httpRouter) Handle(pattern string, handler http.Handler) {
 }
 
 func (rt *httpRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	path, rawPath := r.URL.Path, r.URL.RawPath
 	if prefixLen := len(rt.urlPrefix); prefixLen > 1 {
-		if len(r.URL.Path) < prefixLen || r.URL.Path[:prefixLen] != rt.urlPrefix {
+		if !strings.HasPrefix(path, rt.urlPrefix) {
 			http.Error(w, http.StatusText(http.StatusNotFound), http.StatusNotFound)
 			return
 		}
-		r.URL.Path = r.URL.Path[prefixLen-1:]
+		path = path[prefixLen-1:]
+		if strings.HasPrefix(rawPath, rt.urlPrefix) {
+			rawPath = rawPath[prefixLen-1:]
+		} else {
+			rawPath = ""
+		}
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, rt.maxReqSize)
-	match := rt.reURL.FindStringSubmatch(r.URL.Path)
+	match := rt.reURL.FindStringSubmatch(path)
 	if len(match) != 3 {
-		rt.mux.ServeHTTP(w, rt.addUserContext(r))
+		rt.mux.ServeHTTP(w, rt.addUserContext(rt.prepareRequest(w, r, path, rawPath)))
 		return
 	}
 
@@ -163,14 +176,49 @@ func (rt *httpRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	} else {
 		mh = rt.zettelTable[key]
 	}
+	if mh == nil {
+		http.Error(w, http.StatusText(http.StatusNotFound), http.StatusNotFound)
+		return
+	}
 	method, ok := mapMethod[r.Method]
-	if ok && mh != nil {
-		if handler := mh[method]; handler != nil {
-			r.URL.Path = "/" + match[2]
-			rt.serveHandler(w, r, handler)
-			return
+	if !ok {
+		http.Error(w, http.StatusText(http.StatusNotImplemented), http.StatusNotImplemented)
+		return
+	}
+	if handler := mh[method]; handler != nil {
+		rt.serveHandler(w, rt.prepareRequest(w, r, "/"+match[2], ""), handler)
+		return
+	}
+	sendNotAllowed(w, mh)
+}
+
+// prepareRequest returns a shallow copy of r with the given path and a
+// size-limited body. The original request is not modified.
+func (rt *httpRouter) prepareRequest(w http.ResponseWriter, r *http.Request, path, rawPath string) *http.Request {
+	r2 := new(http.Request)
+	*r2 = *r
+	r2.URL = new(url.URL)
+	*r2.URL = *r.URL
+	r2.URL.Path = path
+	r2.URL.RawPath = rawPath
+	r2.Body = http.MaxBytesReader(w, r.Body, rt.maxReqSize)
+	return r2
+}
+
+func sendNotAllowed(w http.ResponseWriter, mh *methodHandler) {
+	var allow strings.Builder
+	for method, handler := range mh {
+		if handler == nil {
+			continue
+		}
+		if mtext, found := mapMethodInverse[Method(method)]; found {
+			if allow.Len() > 0 {
+				allow.WriteString(", ")
+			}
+			allow.WriteString(mtext)
 		}
 	}
+	w.Header().Set("Allow", allow.String())
 	http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
 }
 
