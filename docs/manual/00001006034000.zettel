@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210212135017
-modified: 20250102205826
+modified: 20261207160921
 
 Values of this type denote a (sorted) set of tags.
 
@@ -17,7 +17,7 @@ Tags are separated by space characters.
 All characters are mapped to their lower case values.
 
 === Query comparison
-All comparisons are done case-sensitive, i.e. ""#hell"" will not be the prefix of ""#Hello"".
+All comparisons are done case-insensitive, i.e. ""#hell"" will be the prefix of ""#Hello"".
 
 === Sorting
 Sorting is done by comparing the [[String|00001006033500]] values.

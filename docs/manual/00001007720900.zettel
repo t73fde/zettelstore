@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230729102142
-modified: 20251212134003
+modified: 20261207161859
 
 The items directive works on zettel that act as a ""table of contents"" for other zettel.
 The [[initial zettel|00001000000000]] of this manual is one example, the [[general API description|00001012000000]] is another.
@@ -17,9 +17,8 @@ To retrieve the items of a zettel, the software looks at first level [[list item
 If an item contains a valid reference to a zettel, this reference will be interpreted as an item in the items list, in the ""table of contents"".
 
 This applies only to first level list items (ordered or unordered list), but not to deeper levels.
-Only the first reference to a valid zettel is collected for the table of contents.
+Only the first reference is collected for the table of contents, and it must be a reference to a valid zettel.
 Following references to zettel within such a list item are ignored.
-
 
 ````
 # curl 'http://127.0.0.1:23123/z?q=00001000000000+ITEMS'
