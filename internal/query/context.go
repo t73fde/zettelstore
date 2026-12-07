@@ -194,6 +194,7 @@ func (ct *contextTask) addPair(
 	spec *ContextSpec,
 ) {
 	if key == meta.KeyBack {
+		// "back" is subset of "backward"
 		return
 	}
 	newDir := 0
@@ -249,11 +250,6 @@ var keyCosts = map[string]float64{
 	meta.KeySeeAlso:       0.8,
 	meta.KeySubordinate:   1.2,
 	meta.KeySuperordinate: 1.2,
-
-	meta.KeyBack:     4,
-	meta.KeyBackward: 4,
-	meta.KeyDead:     1e100,
-	meta.KeyForward:  4,
 }
 
 func contextCost(key string) float64 {
@@ -261,9 +257,9 @@ func contextCost(key string) float64 {
 		return cost
 	}
 	if strings.HasSuffix(key, "-zid") {
-		return 2
+		return 2.0
 	}
-	return 4
+	return 4.0
 }
 
 func (ct *contextTask) addID(
