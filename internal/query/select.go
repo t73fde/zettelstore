@@ -16,6 +16,7 @@ package query
 import (
 	"strconv"
 	"strings"
+	"time"
 
 	"t73f.de/r/zsc/domain/meta"
 )
@@ -321,25 +322,43 @@ func createIDCompareFunc(cmpVal meta.Value, cmpOp compareOp) stringPredicate {
 	return createWordCompareFunc(cmpVal, cmpOp)
 }
 
+var tsLayouts = [...]string{
+	4:  "2006",
+	6:  "200601",
+	8:  "20060102",
+	10: "2006010215",
+	12: "200601021504",
+	14: "20060102150405",
+}
+
+func isValidTimestamp(s string) bool {
+	if len(s) < len(tsLayouts) {
+		if layout := tsLayouts[len(s)]; layout != "" {
+			_, err := time.Parse(tsLayouts[len(s)], s)
+			return err == nil
+		}
+	}
+	return false
+}
+
 func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
+	// Do not optimize timestamps, especially for search. Timestamp values may
+	// be abbreviated, e.g. "2026" expands to "20260101000000", but most
+	// expanded values are not stored in the search index.
+
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
-		value := meta.ExpandTimestamp(v.value)
-		switch v.op {
-		case cmpLess, cmpNoLess, cmpGreater, cmpNoGreater:
-			if isDigits(value) {
-				// Never add the value to search.
-				result[i] = createTimestampCompareFunc(meta.Value(value), v.op)
-				continue
-			}
-			fallthrough
-		default:
-			// Otherwise compare as a word.
-			if !v.op.isNegated() {
-				addSearch(v) // addSearch only for positive selections
-			}
-			result[i] = createWordCompareFunc(meta.Value(value), v.op)
+		if isValidTimestamp(string(v.value)) {
+			value := meta.ExpandTimestamp(v.value)
+			result[i] = createTimestampCompareFunc(meta.Value(value), v.op)
+			continue
 		}
+
+		// Otherwise v.value is not a timestamp, compare as a word.
+		if !v.op.isNegated() {
+			addSearch(v) // addSearch only for positive selections
+		}
+		result[i] = createWordCompareFunc(v.value, v.op)
 	}
 	return result
 }
