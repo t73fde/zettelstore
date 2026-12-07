@@ -58,7 +58,7 @@ func (sess *cmdSession) executeLine(line string) bool {
 		return cmdHelp(sess, cmd, args)
 	}
 	sess.println("Unknown command:", cmd, strings.Join(args, " "))
-	sess.println("-- Enter 'help' go get a list of valid commands.")
+	sess.println("-- Enter 'help' to get a list of valid commands.")
 	return true
 }
 

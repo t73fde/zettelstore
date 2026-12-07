@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210510141304
-modified: 20261204142346
+modified: 20261207130742
 
 ; [!bye|''bye'']
 : Closes the connection to the administrator console.
@@ -55,7 +55,7 @@ modified: 20261204142346
   See [[here|https://pkg.go.dev/runtime/metrics]] for a technical description of these values.
 ; [!next-config|''next-config'']
 : Displays next configuration data.
-  It will be the current configuration, if the corresponding services is restarted.
+  It will be the current configuration, if the corresponding service is restarted.
 
   ``next-config`` shows all next configuration data.
 

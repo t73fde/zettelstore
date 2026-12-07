@@ -39,7 +39,7 @@ type webService struct {
 	setupServer SetupWebServerFunc
 }
 
-var errURLPrefixSyntax = errors.New("must not be empty and must start with '//'")
+var errURLPrefixSyntax = errors.New("must not be empty and must start with '/'")
 
 func (ws *webService) Initialize(levelVar *slog.LevelVar, logger *slog.Logger) {
 	ws.logLevelVar = levelVar

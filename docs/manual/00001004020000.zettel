@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261123162604
+modified: 20261207130702
 show-back-links: false
 
 You can configure a running Zettelstore by modifying the special zettel with the ID [[00000000000100]].
@@ -76,7 +76,7 @@ See the full list of [[metadata that may be overwritten|00001004020200]].
 
   Default: ""cmark""
 ; [!max-transclusions|''max-transclusions'']
-: Maximum number of indirect transclusion.
+: Maximum number of indirect transclusions.
   This is used to avoid an exploding ""transclusion bomb"", a form of a [[billion laughs attack|https://en.wikipedia.org/wiki/Billion_laughs_attack]].
 
   Default: ""1024"".
