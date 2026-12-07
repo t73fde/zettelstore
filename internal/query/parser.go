@@ -351,7 +351,7 @@ func (ps *parserState) parsePick(q *Query) bool {
 	if !ok {
 		return false
 	}
-	if q.pick == 0 || q.pick >= num {
+	if num > 0 && (q.pick == 0 || num < q.pick) {
 		q.pick = num
 	}
 	return true
@@ -392,7 +392,7 @@ func (ps *parserState) parseLimit(q *Query) bool {
 	if !ok {
 		return false
 	}
-	if q.limit == 0 || q.limit >= num {
+	if num > 0 && (q.limit == 0 || num < q.limit) {
 		q.limit = num
 	}
 	return true
