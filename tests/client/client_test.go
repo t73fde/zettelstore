@@ -49,7 +49,7 @@ func TestNextZid(t *testing.T) {
 
 func TestListZettel(t *testing.T) {
 	const (
-		ownerZettel      = 66
+		ownerZettel      = 68
 		configRoleZettel = 44
 		writerZettel     = ownerZettel - 30
 		readerZettel     = ownerZettel - 30
@@ -284,14 +284,30 @@ func TestGetUnlinkedReferences(t *testing.T) {
 	t.Parallel()
 	c := getClient()
 	c.SetAuth("owner", "owner")
-	_, _, metaSeq, err := c.QueryZettelData(context.Background(), id.ZidDefaultHome.String()+" "+webapi.UnlinkedDirective)
+	ctx := context.Background()
+	_, _, metaSeq, err := c.QueryZettelData(ctx, id.ZidDefaultHome.String()+" "+webapi.UnlinkedDirective)
 	if err != nil {
 		t.Error(err)
-		return
-	}
-	if got := len(metaSeq); got != 1 {
+	} else if got := len(metaSeq); got != 1 {
 		t.Errorf("Expected list of length 1, got %d:\n%v", got, metaSeq)
 		return
+	}
+
+	_, _, metaSeq, err = c.QueryZettelData(ctx, meta.KeyTitle+webapi.SearchOperatorEqual+"Zebratest")
+	if err != nil {
+		t.Error(err)
+	} else if len(metaSeq) == 0 {
+		t.Error("No title=Zebratest found")
+		return
+	}
+	zid := metaSeq[0].ID
+	_, _, metaSeq, err = c.QueryZettelData(ctx, zid.String()+" "+webapi.UnlinkedDirective)
+	if err != nil {
+		t.Error(err)
+	} else if len(metaSeq) != 1 {
+		t.Error("No UNLINKED found:", len(metaSeq))
+	} else if exp, got := "Fundstelle", metaSeq[0].Meta[meta.KeyTitle]; exp != got {
+		t.Errorf("expect zettel with title %q, but got %q", exp, got)
 	}
 }
 
@@ -414,7 +430,7 @@ func TestListRoles(t *testing.T) {
 		t.Error(err)
 		return
 	}
-	exp := []string{"configuration", "role", "user", "tag", "zettel"}
+	exp := []string{"configuration", "role", "user", "tag", "test", "zettel"}
 	if len(agg) != len(exp) {
 		t.Errorf("Expected %d different roles, but got %d (%v)", len(exp), len(agg), agg)
 	}

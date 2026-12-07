@@ -219,8 +219,14 @@ func (uc *Query) filterCandidates(
 	candidates []*meta.Meta,
 	phraseWords []string,
 ) []*meta.Meta {
+	lowerPhraseWords := make([]string, 0, len(phraseWords))
+	for _, word := range phraseWords {
+		if lowerWord := strings.ToLower(word); lowerWord != "" {
+			lowerPhraseWords = append(lowerPhraseWords, lowerWord)
+		}
+	}
+	ulv := unlinkedVisitor{phraseWords: lowerPhraseWords}
 	result := make([]*meta.Meta, 0, len(candidates))
-	ulv := unlinkedVisitor{phraseWords: phraseWords}
 	for _, cand := range candidates {
 		zettel, err := uc.port.GetZettel(ctx, cand.Zid)
 		if err != nil {
@@ -255,7 +261,9 @@ func (v *unlinkedVisitor) VisitItBefore(node *sx.Pair, _ *sx.Pair) bool {
 	}
 	switch sym := zsx.NodeSymbol(node); sym {
 	case zsx.SymText:
-		v.collWords = append(v.collWords, zerostrings.SplitWords(zsx.GetText(node))...)
+		v.collWords = append(
+			v.collWords,
+			zerostrings.SplitWords(strings.ToLower(zsx.GetText(node)))...)
 		return true
 	case zsx.SymSoft, zsx.SymHard:
 		return true
