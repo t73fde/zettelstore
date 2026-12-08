@@ -4,9 +4,9 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230724153018
-modified: 20260609122419
+modified: 20261208160835
 
 An ident directive is needed if you want to specify just a list of zettel identifiers.
 It starts with the keyword ''IDENT''.
 
-When not using the ident directive, zettel identifier are interpreted as a [[search expression|00001007701000]].
+When not using the ident directive, zettel identifiers are interpreted as a [[search expression|00001007701000]].

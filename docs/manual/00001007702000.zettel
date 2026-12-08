@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20220805150154
-modified: 20260609122236
+modified: 20261208160608
 
 A search term allows you to specify one search restriction.
 The result [[search expression|00001007700000]], which contains more than one search term, will be the application of all restrictions.
@@ -20,13 +20,13 @@ A search term can be one of the following (the first three terms are collectivel
   This specifies a full-text search for the given search value.
 
   However, the operators ""less"" and ""greater"" are not supported, they are internally translated into the ""match"" operators.
-  Similar, ""not less"" and ""not greater"" are translated into ""not match"".
-  It simply does not make sense to search the content of all zettel for words less than a specific word, for example.
+  Similarly, ""not less"" and ""not greater"" are translated into ""not match"".
+  It simply does not make sense to search the contents of all zettel for words that are lexicographically less than a specific word, for example.
 
   **Note:** the search value will be normalized according to Unicode NFKD, ignoring everything except letters and numbers.
-  Therefore, the following search expression are essentially the same: ''"search syntax"'' and ''search syntax''.
+  Therefore, the following search expressions are essentially the same: ''"search syntax"'' and ''search syntax''.
   The first is a search expression with one search value, which is normalized to two strings to be searched for.
-  The second is a search expression containing two search values, giving two string to be searched for.
+  The second is a search expression containing two search values, giving two strings to be searched for.
 * A metadata key followed by ""''?''"" or ""''!?''"".
 
   Is true, if zettel metadata contains / does not contain the given key.

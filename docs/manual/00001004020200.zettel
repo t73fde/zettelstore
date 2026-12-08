@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20221205155521
-modified: 20261123162358
+modified: 20261208160913
 
 Some metadata of the [[runtime configuration|00001004020000]] may be overwritten in a [[user zettel|00001010040200]].
 A subset of those may be overwritten in the zettel that is currently used.
@@ -15,7 +15,7 @@ The following metadata keys are supported to provide a more specific behavior:
 |=Key|User:|Zettel:|Remarks
 |[[''footer-zettel''|00001004020000#footer-zettel]]|Y|N|
 |[[''home-zettel''|00001004020000#home-zettel]]|Y|N|
-|[[''lang''|00001004020000#lang]]|Y|Y|Making it user-specific could make zettel for other user less useful
+|[[''lang''|00001004020000#lang]]|Y|Y|Making it user-specific could make zettel for other users less useful
 |[[''lists-menu-zettel''|00001004020000#lists-menu-zettel]]|Y|N|
 |[[''show-back-links''|00001004020000#show-back-links]]|Y|Y|
 |[[''show-folge-links''|00001004020000#show-folge-links]]|Y|Y|
