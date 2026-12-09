@@ -280,6 +280,13 @@ type stringPredicate func(meta.Value) bool
 
 func falseStringPredicate(meta.Value) bool { return false }
 
+func doAddSearch(v expValue, addSearch addSearchFunc) {
+	switch v.op {
+	case cmpExist, cmpEqual, cmpHas, cmpPrefix, cmpSuffix, cmpMatch:
+		addSearch(v)
+	}
+}
+
 func valuesToIDPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
@@ -300,9 +307,7 @@ func valuesToIDPredicates(values []expValue, addSearch addSearchFunc) []stringPr
 			fallthrough
 		default:
 			// Otherwise compare as a word.
-			if !v.op.isNegated() {
-				addSearch(v) // addSearch only for positive selections
-			}
+			doAddSearch(v, addSearch)
 			result[i] = createWordCompareFunc(value, v.op)
 		}
 	}
@@ -355,9 +360,7 @@ func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []s
 		}
 
 		// Otherwise v.value is not a timestamp, compare as a word.
-		if !v.op.isNegated() {
-			addSearch(v) // addSearch only for positive selections
-		}
+		doAddSearch(v, addSearch)
 		result[i] = createWordCompareFunc(v.value, v.op)
 	}
 	return result
@@ -381,9 +384,7 @@ func valuesToNumberPredicates(values []expValue, addSearch addSearchFunc) []stri
 			fallthrough
 		default:
 			// In all other cases, a number is treated like a word.
-			if !v.op.isNegated() {
-				addSearch(v) // addSearch only for positive selections
-			}
+			doAddSearch(v, addSearch)
 			result[i] = createWordCompareFunc(v.value, v.op)
 		}
 	}
@@ -420,9 +421,7 @@ func createNumberCompareFunc(cmpVal int64, cmpOp compareOp) stringPredicate {
 func valuesToStringPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
-		if !v.op.isNegated() {
-			addSearch(v) // addSearch only for positive selections
-		}
+		doAddSearch(v, addSearch)
 		result[i] = createStringCompareFunc(v.value, v.op)
 	}
 	return result
@@ -435,9 +434,7 @@ func createStringCompareFunc(cmpVal meta.Value, cmpOp compareOp) stringPredicate
 func valuesToWordPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
-		if !v.op.isNegated() {
-			addSearch(v) // addSearch only for positive selections
-		}
+		doAddSearch(v, addSearch)
 		result[i] = createWordCompareFunc(v.value, v.op)
 	}
 	return result
