@@ -49,13 +49,13 @@ func (wui *WebUI) writeHTMLMetaValue(
 	case meta.TypeTagSet:
 		return wui.transformTagSet(key, value.AsSlice())
 	case meta.TypeTimestamp:
-		if ts, ok := value.AsTime(); ok {
+		if d, t, ok := timestampAsDateTime(value); ok {
 			return sx.MakeList(
 				sxhtml.SymTIME,
 				sx.MakeList(
-					sx.Cons(sxhtml.SymAttrDatetime, sx.MakeString(ts.Format("2006-01-02T15:04:05"))),
+					sx.Cons(sxhtml.SymAttrDatetime, sx.MakeString(d+"T"+t)),
 				),
-				sx.MakeList(sxhtml.SymNoEscape, sx.MakeString(ts.Format("2006-01-02&nbsp;15:04:05"))),
+				sx.MakeList(sxhtml.SymNoEscape, sx.MakeString(d+"&nbsp;"+t)),
 			)
 		}
 		return sx.Nil()
@@ -66,6 +66,16 @@ func (wui *WebUI) writeHTMLMetaValue(
 	default:
 		return sx.MakeList(sxhtml.SymSTRONG, sx.MakeString("Unhandled type: "), sx.MakeString(kt.Name))
 	}
+}
+
+func timestampAsDateTime(val meta.Value) (d, t string, ok bool) {
+	if val.IsTimestamp() {
+		s := meta.ExpandTimestamp(val)
+		return s[0:4] + "-" + s[4:6] + "-" + s[6:8],
+			s[8:10] + ":" + s[10:12] + ":" + s[12:14],
+			true
+	}
+	return "", "", false
 }
 
 func (wui *WebUI) transformIdentifier(val meta.Value, getTextTitle getTextTitleFunc) sx.Object {

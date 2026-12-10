@@ -100,19 +100,19 @@ func computePublished(m *meta.Meta) {
 		return
 	}
 	if modified, ok := m.Get(meta.KeyModified); ok {
-		if _, ok = modified.AsTime(); ok {
+		if modified.IsTimestamp() {
 			m.Set(meta.KeyPublished, modified)
 			return
 		}
 	}
 	if created, ok := m.Get(meta.KeyCreated); ok {
-		if _, ok = created.AsTime(); ok {
+		if created.IsTimestamp() {
 			m.Set(meta.KeyPublished, created)
 			return
 		}
 	}
 	zidValue := meta.Value(m.Zid.String())
-	if _, ok := zidValue.AsTime(); ok {
+	if zidValue.IsTimestamp() {
 		m.Set(meta.KeyPublished, zidValue)
 		return
 	}

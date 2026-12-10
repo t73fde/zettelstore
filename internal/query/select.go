@@ -16,7 +16,6 @@ package query
 import (
 	"strconv"
 	"strings"
-	"time"
 
 	"t73f.de/r/zsc/domain/meta"
 )
@@ -327,25 +326,6 @@ func createIDCompareFunc(cmpVal meta.Value, cmpOp compareOp) stringPredicate {
 	return createWordCompareFunc(cmpVal, cmpOp)
 }
 
-var tsLayouts = [...]string{
-	4:  "2006",
-	6:  "200601",
-	8:  "20060102",
-	10: "2006010215",
-	12: "200601021504",
-	14: "20060102150405",
-}
-
-func isValidTimestamp(s string) bool {
-	if len(s) < len(tsLayouts) {
-		if layout := tsLayouts[len(s)]; layout != "" {
-			_, err := time.Parse(tsLayouts[len(s)], s)
-			return err == nil
-		}
-	}
-	return false
-}
-
 func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
 	// Do not optimize timestamps, especially for search. Timestamp values may
 	// be abbreviated, e.g. "2026" expands to "20260101000000", but most
@@ -353,7 +333,7 @@ func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []s
 
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
-		if isValidTimestamp(string(v.value)) {
+		if v.value.IsTimestamp() {
 			value := meta.ExpandTimestamp(v.value)
 			result[i] = createTimestampCompareFunc(meta.Value(value), v.op)
 			continue
