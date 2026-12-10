@@ -58,56 +58,38 @@ func (so *sortOrder) buildSortfunc() sortFunc {
 		return func(i, j *meta.Meta) int { return cmp.Compare(i.Zid, j.Zid) }
 	}
 	if keyType == meta.TypeTimestamp {
-		return createSortTimestampFunc(key, so.descending)
+		return createSortFunc(getTime, compareTimestamp, key, so.descending)
 	}
 	if keyType == meta.TypeNumber {
-		return createSortNumberFunc(key, so.descending)
+		return createSortFunc(getNum, cmp.Compare[int64], key, so.descending)
 	}
-	return createSortStringFunc(key, so.descending)
+	return createSortFunc((*meta.Meta).Get, cmp.Compare[meta.Value], key, so.descending)
 }
 
 func defaultMetaSort(i, j *meta.Meta) int { return cmp.Compare(j.Zid, i.Zid) }
 
-func createSortTimestampFunc(key string, descending bool) sortFunc {
+func createSortFunc[T any](
+	get func(*meta.Meta, string) (T, bool),
+	compare func(T, T) int,
+	key string, descending bool,
+) sortFunc {
+	base := func(i, j *meta.Meta) int {
+		iVal, iOk := get(i, key)
+		jVal, jOk := get(j, key)
+		switch {
+		case iOk && jOk:
+			return compare(iVal, jVal)
+		case iOk:
+			return 1
+		case jOk:
+			return -1
+		}
+		return 0
+	}
 	if descending {
-		return func(i, j *meta.Meta) int {
-			iVal, iOk := i.Get(key)
-			jVal, jOk := j.Get(key)
-			if result := compareFound(jOk, iOk); result != 0 {
-				return result
-			}
-			return cmp.Compare(meta.ExpandTimestamp(jVal), meta.ExpandTimestamp(iVal))
-		}
+		return func(i, j *meta.Meta) int { return base(j, i) }
 	}
-	return func(i, j *meta.Meta) int {
-		iVal, iOk := i.Get(key)
-		jVal, jOk := j.Get(key)
-		if result := compareFound(iOk, jOk); result != 0 {
-			return result
-		}
-		return cmp.Compare(meta.ExpandTimestamp(iVal), meta.ExpandTimestamp(jVal))
-	}
-}
-
-func createSortNumberFunc(key string, descending bool) sortFunc {
-	if descending {
-		return func(i, j *meta.Meta) int {
-			iVal, iOk := getNum(i, key)
-			jVal, jOk := getNum(j, key)
-			if result := compareFound(jOk, iOk); result != 0 {
-				return result
-			}
-			return cmp.Compare(jVal, iVal)
-		}
-	}
-	return func(i, j *meta.Meta) int {
-		iVal, iOk := getNum(i, key)
-		jVal, jOk := getNum(j, key)
-		if result := compareFound(iOk, jOk); result != 0 {
-			return result
-		}
-		return cmp.Compare(iVal, jVal)
-	}
+	return base
 }
 
 func getNum(m *meta.Meta, key string) (int64, bool) {
@@ -119,36 +101,16 @@ func getNum(m *meta.Meta, key string) (int64, bool) {
 	return 0, false
 }
 
-func createSortStringFunc(key string, descending bool) sortFunc {
-	if descending {
-		return func(i, j *meta.Meta) int {
-			iVal, iOk := i.Get(key)
-			jVal, jOk := j.Get(key)
-			if result := compareFound(jOk, iOk); result != 0 {
-				return result
-			}
-			return cmp.Compare(jVal, iVal)
-		}
+func getTime(m *meta.Meta, key string) (meta.Value, bool) {
+	if val, ok := m.Get(key); ok && val.IsTimestamp() {
+		return val, true
 	}
-	return func(i, j *meta.Meta) int {
-		iVal, iOk := i.Get(key)
-		jVal, jOk := j.Get(key)
-		if result := compareFound(iOk, jOk); result != 0 {
-			return result
-		}
-		return cmp.Compare(iVal, jVal)
-	}
+	return "", false
 }
 
-func compareFound(iOk, jOk bool) int {
-	if iOk {
-		if jOk {
-			return 0
-		}
-		return 1
+func compareTimestamp(iVal, jVal meta.Value) int {
+	if len(iVal) == 14 && len(jVal) == 14 {
+		return cmp.Compare(iVal, jVal)
 	}
-	if jOk {
-		return -1
-	}
-	return 0
+	return cmp.Compare(meta.ExpandTimestamp(iVal), meta.ExpandTimestamp(jVal))
 }
