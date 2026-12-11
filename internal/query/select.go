@@ -31,34 +31,25 @@ type matchSpec struct {
 
 // compileMeta calculates a selection func based on the given select criteria.
 func (ct *conjTerms) compileMeta() MetaMatchFunc {
-	for key, vals := range ct.mvals {
-		// All queried keys must exist, if there is at least one non-negated compare operation
-		//
-		// This is only an optimization to make selection of metadata faster.
-		if countNegatedOps(vals) < len(vals) {
-			ct.addKey(key, cmpExist)
-		}
-	}
-	for _, op := range ct.keys {
+	// Note to my future self: do not try to be clever by optimizing the
+	// following code. You tried it in the past and it introduced some errors.
+	// Only optimize if you have measured that it will improve the performance.
+
+	kem := ct.keys
+	for _, op := range kem {
+		// op != cmpExist && != cmpNotExist occurs if a key is both required
+		// to exist and not to exist.
 		if op != cmpExist && op != cmpNotExist {
 			return matchNever
 		}
 	}
 	posSpecs, negSpecs := ct.createSelectSpecs()
-	if len(posSpecs) > 0 || len(negSpecs) > 0 || len(ct.keys) > 0 {
-		return makeSearchMetaMatchFunc(posSpecs, negSpecs, ct.keys)
+	if len(kem) == 0 && len(posSpecs) == 0 && len(negSpecs) == 0 {
+		return nil
 	}
-	return nil
-}
-
-func countNegatedOps(vals []expValue) int {
-	count := 0
-	for _, val := range vals {
-		if val.op.isNegated() {
-			count++
-		}
+	return func(m *meta.Meta) bool {
+		return matchMetaKeyExists(m, kem) && matchMetaPosSpecs(m, posSpecs) && matchMetaNegSpecs(m, negSpecs)
 	}
-	return count
 }
 
 func (ct *conjTerms) createSelectSpecs() (posSpecs, negSpecs []matchSpec) {
@@ -516,46 +507,29 @@ func makeStringSetPredicate(neededValue meta.Value, compare compareStringFunc, f
 	}
 }
 
-func makeSearchMetaMatchFunc(posSpecs, negSpecs []matchSpec, kem keyExistMap) MetaMatchFunc {
-	// Optimize: no specs --> just check kwhether key exists
-	if len(posSpecs) == 0 && len(negSpecs) == 0 {
-		if len(kem) == 0 {
-			return nil
-		}
-		return func(m *meta.Meta) bool { return matchMetaKeyExists(m, kem) }
-	}
-
-	// Optimize: only negative or only positive matching
-	if len(posSpecs) == 0 {
-		return func(m *meta.Meta) bool {
-			return matchMetaKeyExists(m, kem) && matchMetaSpecs(m, negSpecs)
-		}
-	}
-	if len(negSpecs) == 0 {
-		return func(m *meta.Meta) bool {
-			return matchMetaKeyExists(m, kem) && matchMetaSpecs(m, posSpecs)
-		}
-	}
-
-	return func(m *meta.Meta) bool {
-		return matchMetaKeyExists(m, kem) &&
-			matchMetaSpecs(m, posSpecs) &&
-			matchMetaSpecs(m, negSpecs)
-	}
-}
-
 func matchMetaKeyExists(m *meta.Meta, kem keyExistMap) bool {
 	for key, op := range kem {
-		_, found := m.Get(key)
-		if found != (op == cmpExist) {
+		if m.Has(key) != (op == cmpExist) {
 			return false
 		}
 	}
 	return true
 }
-func matchMetaSpecs(m *meta.Meta, specs []matchSpec) bool {
+
+// matchMetaPosSpecs checks positive terms. A missing key makes the term false.
+func matchMetaPosSpecs(m *meta.Meta, specs []matchSpec) bool {
 	for _, s := range specs {
-		if value := m.GetDefault(s.key, ""); !s.match(value) {
+		if value, found := m.Get(s.key); !found || !s.match(value) {
+			return false
+		}
+	}
+	return true
+}
+
+// matchMetaNegSpecs checks negated terms. A missing key makes the term true.
+func matchMetaNegSpecs(m *meta.Meta, specs []matchSpec) bool {
+	for _, s := range specs {
+		if value, found := m.Get(s.key); found && !s.match(value) {
 			return false
 		}
 	}

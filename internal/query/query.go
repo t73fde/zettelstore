@@ -88,7 +88,7 @@ func (ct *conjTerms) isEmpty() bool {
 }
 func (ct *conjTerms) addKey(key string, op compareOp) {
 	if ct.keys == nil {
-		ct.keys = map[string]compareOp{key: op}
+		ct.keys = keyExistMap{key: op}
 		return
 	}
 	if prevOp, found := ct.keys[key]; found {
