@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20220805150154
-modified: 20261104114415
+modified: 20261216161542
 
 A search operator specifies how the comparison of a search value and a zettel should be executed.
 Every comparison is done case-insensitive, treating all uppercase letters the same as lowercase letters.
@@ -26,8 +26,8 @@ Since the exclamation mark character can be combined with the other operators, t
 # ""''!''"": is an abbreviation of the ""''!~''"" operator.
 # ""''~''"": is successful if the search value matches the value to be compared.
 # ""''!~''"": is successful if the search value does not match the value to be compared.
-# ""''=''"": is successful if the search value is equal to one word of the value to be compared.
-# ""''!=''"": is successful if the search value is not equal to any word of the value to be compared.
+# ""''=''"": is successful if the search value is equal to the value to be compared.
+# ""''!=''"": is successful if the search value is not equal to the value to be compared.
 # ""''[''"": is successful if the search value is a prefix of the value to be compared.
 # ""''![''"": is successful if the search value is not a prefix of the value to be compared.
 # ""'']''"": is successful if the search value is a suffix of the value to be compared.

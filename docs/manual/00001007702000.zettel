@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20220805150154
-modified: 20261208160608
+modified: 20261216161314
 
 A search term allows you to specify one search restriction.
 The result [[search expression|00001007700000]], which contains more than one search term, will be the application of all restrictions.
@@ -89,4 +89,4 @@ This is resolved by the following rule:
 * Otherwise, the search term is treated as a full-text search.
 
 If a term like ''PICK'', ''ORDER'', ''ORDER REVERSE'', ''OFFSET'', or ''LIMIT'' is not followed by an appropriate value, it is interpreted as a search value for a full-text search.
-For example, ''ORDER 123'' will search for a zettel containing the strings ""ORDER"" (case-insensitive) and ""123"".
+For example, ''ORDER ?123'' will search for a zettel containing the strings ""ORDER"" (case-insensitive) and ""?123"".

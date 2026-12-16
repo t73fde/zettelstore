@@ -4,14 +4,14 @@ role: manual
 tags: #design #manual #zettelstore
 syntax: zmk
 created: 20210721105704
-modified: 20250627152022
+modified: 20261216191022
 
 [[Zettel identifiers|00001006050000]] are typically created based on the current date and time.
 By renaming the underlying zettel files, you can provide any sequence of 14 digits.
 
 To make things easier, you must not use zettel identifier that begin with four zeroes (''0000'').
 
-All zettel provided by an empty zettelstore begin with six zeroes[^Exception: the predefined home zettel is ''00010000000000''.
+All zettel provided by an empty zettelstore begin with five zeroes[^Exception: the predefined home zettel is ''00010000000000''.
 But you can [[configure|00001004020000#home-zettel]] another zettel with another identifier as the new home zettel.].
 Zettel identifiers of this manual have been chosen to begin with ''000010''.
 
