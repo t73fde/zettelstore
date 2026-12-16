@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 
+	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
 )
 
@@ -141,7 +142,7 @@ func createMatchIDFunc(values []expValue, addSearch addSearchFunc) matchValueFun
 }
 
 func createMatchIDSetFunc(values []expValue, addSearch addSearchFunc) matchValueFunc {
-	predList := valuesToSetPredicates(preprocessSet(values), addSearch)
+	predList := valuesToIDSetPredicates(preprocessSet(values), addSearch)
 	return func(value meta.Value) bool {
 		ids := value.AsSlice()
 		for _, preds := range predList {
@@ -315,6 +316,67 @@ func isDigits(s string) bool {
 
 func createIDCompareFunc(cmpVal meta.Value, cmpOp compareOp) stringPredicate {
 	return createWordCompareFunc(cmpVal, cmpOp)
+}
+
+func valuesToIDSetPredicates(values [][]expValue, addSearch addSearchFunc) [][]stringSetPredicate {
+	result := make([][]stringSetPredicate, len(values))
+	for i, val := range values {
+		elemPreds := make([]stringSetPredicate, len(val))
+		for j, v := range val {
+			opVal := v.value // loop variable is used in closure --> save needed value
+			if len(opVal) > id.LengthZid {
+				opVal = opVal[:id.LengthZid]
+			}
+			// First switch for all ops that does not addSearch
+			switch v.op {
+			case cmpHas, cmpHasNot:
+				elemPreds[j] = falseStringSetPredicate
+				continue
+			case cmpLess, cmpNoLess:
+				if isDigits(string(opVal)) {
+					// Never add the strValue to search.
+					// Append enough zeroes to make it comparable as string.
+					// (an ID and a timestamp always have 14 digits)
+					strValue := string(opVal) + "00000000000000"[:14-len(opVal)]
+					elemPreds[j] = makeStringSetPredicate(meta.Value(strValue), stringLess, v.op == cmpLess)
+				} else {
+					elemPreds[j] = falseStringSetPredicate
+				}
+				continue
+
+			case cmpGreater, cmpNoGreater:
+				if isDigits(string(opVal)) {
+					// Never add the strValue to search.
+					// Append enough zeroes to make it comparable as string.
+					// (an ID and a timestamp always have 14 digits)
+					strValue := string(opVal) + "00000000000000"[:14-len(opVal)]
+					elemPreds[j] = makeStringSetPredicate(meta.Value(strValue), stringGreater, v.op == cmpGreater)
+				} else {
+					elemPreds[j] = falseStringSetPredicate
+				}
+				continue
+			}
+
+			switch v.op {
+			case cmpEqual, cmpNotEqual:
+				elemPreds[j] = makeStringSetPredicate(opVal, stringEqual, v.op == cmpEqual)
+			case cmpPrefix, cmpNoPrefix:
+				elemPreds[j] = makeStringSetPredicate(opVal, strings.HasPrefix, v.op == cmpPrefix)
+			case cmpSuffix, cmpNoSuffix:
+				elemPreds[j] = makeStringSetPredicate(opVal, strings.HasSuffix, v.op == cmpSuffix)
+			case cmpMatch, cmpNoMatch:
+				elemPreds[j] = makeStringSetPredicate(opVal, strings.Contains, v.op == cmpMatch)
+			default:
+				elemPreds[j] = falseStringSetPredicate
+				continue
+			}
+			if !v.op.isNegated() {
+				addSearch(v) // addSearch only for positive selections
+			}
+		}
+		result[i] = elemPreds
+	}
+	return result
 }
 
 func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
