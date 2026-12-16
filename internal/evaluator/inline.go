@@ -16,6 +16,8 @@ package evaluator
 import (
 	"errors"
 	"path"
+	"strings"
+	"unicode"
 
 	"t73f.de/r/sx"
 	"t73f.de/r/zsc/domain/meta"
@@ -164,7 +166,29 @@ func (e *evaluator) updateImageRefNode(
 func findFragmentInBlocks(blocks *sx.Pair, fragment string) *sx.Pair {
 	fs := fragmentSearcher{fragment: fragment}
 	zsx.WalkItList(&fs, blocks, 0, nil)
-	return fs.result
+	for result := fs.result; result != nil; result = result.Tail() {
+		node := result.Head()
+		if node == nil {
+			continue
+		}
+		sym := zsx.NodeSymbol(node)
+		if sym == nil {
+			continue
+		}
+		if zsx.SymText.IsEqualSymbol(sym) {
+			text := strings.TrimLeftFunc(zsx.GetText(node), unicode.IsSpace)
+			if text == "" {
+				continue
+			}
+			newNode := zsx.MakeText(text)
+			result.SetCar(newNode)
+			return result
+		}
+		if zsx.SymSoft.IsEqualSymbol(sym) || zsx.SymHard.IsEqualSymbol(sym) {
+			continue
+		}
+	}
+	return nil
 }
 
 type fragmentSearcher struct {
