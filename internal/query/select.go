@@ -114,9 +114,9 @@ func createMatchFunc(key string, values []expValue, addSearch addSearchFunc) mat
 	case meta.TypeCredential:
 		return matchValueNever
 	case meta.TypeID:
-		return createMatchIDFunc(values, addSearch)
+		return createMatchIDFunc(values)
 	case meta.TypeIDSet:
-		return createMatchIDSetFunc(values, addSearch)
+		return createMatchIDSetFunc(values)
 	case meta.TypeTimestamp:
 		return createMatchTimestampFunc(values, addSearch)
 	case meta.TypeNumber:
@@ -129,8 +129,8 @@ func createMatchFunc(key string, values []expValue, addSearch addSearchFunc) mat
 	return createMatchStringFunc(values, addSearch)
 }
 
-func createMatchIDFunc(values []expValue, addSearch addSearchFunc) matchValueFunc {
-	preds := valuesToIDPredicates(values, addSearch)
+func createMatchIDFunc(values []expValue) matchValueFunc {
+	preds := valuesToIDPredicates(values)
 	return func(value meta.Value) bool {
 		for _, pred := range preds {
 			if !pred(value) {
@@ -141,8 +141,8 @@ func createMatchIDFunc(values []expValue, addSearch addSearchFunc) matchValueFun
 	}
 }
 
-func createMatchIDSetFunc(values []expValue, addSearch addSearchFunc) matchValueFunc {
-	predList := valuesToIDSetPredicates(preprocessSet(values), addSearch)
+func createMatchIDSetFunc(values []expValue) matchValueFunc {
+	predList := valuesToIDSetPredicates(preprocessSet(values))
 	return func(value meta.Value) bool {
 		ids := value.AsSlice()
 		for _, preds := range predList {
@@ -278,31 +278,38 @@ func doAddSearch(v expValue, addSearch addSearchFunc) {
 	}
 }
 
-func valuesToIDPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
+func valuesToIDPredicates(values []expValue) []stringPredicate {
 	result := make([]stringPredicate, len(values))
 	for i, v := range values {
-		value := v.value
-		if len(value) > 14 {
-			value = value[:14]
-		}
-		switch v.op {
-		case cmpLess, cmpNoLess, cmpGreater, cmpNoGreater:
-			if isDigits(string(value)) {
-				// Never add the strValue to search.
-				// Append enough zeroes to make it comparable as string.
-				// (an ID and a timestamp always have 14 digits)
-				strValue := string(value) + "00000000000000"[:14-len(value)]
-				result[i] = createIDCompareFunc(meta.Value(strValue), v.op)
-				continue
-			}
-			fallthrough
-		default:
-			// Otherwise compare as a word.
-			doAddSearch(v, addSearch)
-			result[i] = createWordCompareFunc(value, v.op)
+		value := limitZidStr(v.value)
+		if isDigits(string(value)) {
+			result[i] = createIDCompareFunc(expandZidStr(value, v.op), v.op)
+		} else {
+			// Value is not an ZID -> no match
+			result[i] = falseStringPredicate
 		}
 	}
 	return result
+}
+
+func expandZidStr(value meta.Value, op compareOp) meta.Value {
+	switch op {
+	case cmpLess, cmpNoLess, cmpEqual, cmpNotEqual, cmpGreater, cmpNoGreater:
+		// Append enough zeroes to make it comparable as string.
+		// (an ID and a timestamp always have 14 digits)
+		return value + meta.Value("00000000000000"[:id.LengthZid-len(value)])
+	case cmpPrefix, cmpNoPrefix, cmpSuffix, cmpNoSuffix:
+		// Explicitly do not append zeroes!
+		return value
+	}
+	return value
+}
+
+func limitZidStr(value meta.Value) meta.Value {
+	if len(value) > id.LengthZid {
+		return value[:id.LengthZid]
+	}
+	return value
 }
 
 func isDigits(s string) bool {
@@ -318,65 +325,42 @@ func createIDCompareFunc(cmpVal meta.Value, cmpOp compareOp) stringPredicate {
 	return createWordCompareFunc(cmpVal, cmpOp)
 }
 
-func valuesToIDSetPredicates(values [][]expValue, addSearch addSearchFunc) [][]stringSetPredicate {
+func valuesToIDSetPredicates(values [][]expValue) [][]stringSetPredicate {
 	result := make([][]stringSetPredicate, len(values))
 	for i, val := range values {
 		elemPreds := make([]stringSetPredicate, len(val))
 		for j, v := range val {
-			opVal := v.value // loop variable is used in closure --> save needed value
-			if len(opVal) > id.LengthZid {
-				opVal = opVal[:id.LengthZid]
-			}
-			// First switch for all ops that does not addSearch
+			opVal := limitZidStr(v.value)
+
 			switch v.op {
 			case cmpHas, cmpHasNot:
 				elemPreds[j] = falseStringSetPredicate
-				continue
 			case cmpLess, cmpNoLess:
-				if isDigits(string(opVal)) {
-					// Never add the strValue to search.
-					// Append enough zeroes to make it comparable as string.
-					// (an ID and a timestamp always have 14 digits)
-					strValue := string(opVal) + "00000000000000"[:14-len(opVal)]
-					elemPreds[j] = makeStringSetPredicate(meta.Value(strValue), stringLess, v.op == cmpLess)
-				} else {
-					elemPreds[j] = falseStringSetPredicate
-				}
-				continue
-
+				elemPreds[j] = makeIDSetPredicate(opVal, stringLess, v.op, cmpLess)
 			case cmpGreater, cmpNoGreater:
-				if isDigits(string(opVal)) {
-					// Never add the strValue to search.
-					// Append enough zeroes to make it comparable as string.
-					// (an ID and a timestamp always have 14 digits)
-					strValue := string(opVal) + "00000000000000"[:14-len(opVal)]
-					elemPreds[j] = makeStringSetPredicate(meta.Value(strValue), stringGreater, v.op == cmpGreater)
-				} else {
-					elemPreds[j] = falseStringSetPredicate
-				}
-				continue
-			}
-
-			switch v.op {
+				elemPreds[j] = makeIDSetPredicate(opVal, stringGreater, v.op, cmpGreater)
 			case cmpEqual, cmpNotEqual:
-				elemPreds[j] = makeStringSetPredicate(opVal, stringEqual, v.op == cmpEqual)
+				elemPreds[j] = makeIDSetPredicate(opVal, stringEqual, v.op, cmpEqual)
 			case cmpPrefix, cmpNoPrefix:
-				elemPreds[j] = makeStringSetPredicate(opVal, strings.HasPrefix, v.op == cmpPrefix)
+				elemPreds[j] = makeIDSetPredicate(opVal, strings.HasPrefix, v.op, cmpPrefix)
 			case cmpSuffix, cmpNoSuffix:
-				elemPreds[j] = makeStringSetPredicate(opVal, strings.HasSuffix, v.op == cmpSuffix)
+				elemPreds[j] = makeIDSetPredicate(opVal, strings.HasSuffix, v.op, cmpSuffix)
 			case cmpMatch, cmpNoMatch:
-				elemPreds[j] = makeStringSetPredicate(opVal, strings.Contains, v.op == cmpMatch)
+				elemPreds[j] = makeIDSetPredicate(opVal, strings.Contains, v.op, cmpMatch)
 			default:
 				elemPreds[j] = falseStringSetPredicate
-				continue
-			}
-			if !v.op.isNegated() {
-				addSearch(v) // addSearch only for positive selections
 			}
 		}
 		result[i] = elemPreds
 	}
 	return result
+}
+
+func makeIDSetPredicate(value meta.Value, compare compareStringFunc, op, expOp compareOp) stringSetPredicate {
+	if isDigits(string(value)) {
+		return makeStringSetPredicate(expandZidStr(value, op), compare, op == expOp)
+	}
+	return falseStringSetPredicate
 }
 
 func valuesToTimestampPredicates(values []expValue, addSearch addSearchFunc) []stringPredicate {
