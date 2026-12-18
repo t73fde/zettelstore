@@ -4,7 +4,7 @@ role: manual
 tags: #manual #zettelmarkup #zettelstore
 syntax: zmk
 created: 20210811154251
-modified: 20260731172023
+modified: 20261218181957
 
 Inline-mode transclusion is applied to any zettel that is parsed in a non-trivial way, such as when the content is structured text.
 For instance, this applies to zettel written in [[Zettelmarkup|00001007000000]] or [[Markdown|00001008010000]].
@@ -41,7 +41,7 @@ The result of this (indirect) transclusion is searched for inline-structured ele
 
   Example: ``{{//z/00000000040001}}{alt=Emoji}`` is rendered as ::{{//z/00000000040001}}{alt=Emoji}::{=example}
 
-If no inline-structured elements are found, the transclude specification is replaced by an error message.
+If no inline-structured elements are found, the transclude specification is replaced by an appropriate inline comment.
 
 To avoid an exploding ""transclusion bomb"", a form of [[billion laughs attack|https://en.wikipedia.org/wiki/Billion_laughs_attack]] (also known as ""XML bomb""), the total number of transclusions / expansions is limited.
 The limit can be controlled by setting the value [[''max-transclusions''|00001004020000#max-transclusions]] of the runtime configuration zettel.

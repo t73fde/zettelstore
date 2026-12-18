@@ -4,7 +4,7 @@ role: manual
 tags: #api #manual #zettelstore
 syntax: zmk
 created: 20211230230441
-modified: 20260702143501
+modified: 20261218183843
 
 Zettelstore maintains internal data to make operations faster.
 This allows it, for example, to quickly [[find occurrences of a word|00001012051400]] without checking every zettel individually.
@@ -28,7 +28,8 @@ If successful, the request returns HTTP status code 204 (No Content) with an emp
 The request succeeds if one of the following conditions is met:
 * Authentication is not enabled, and Zettelstore was started with the [[''run-simple''|00001004051100]] command or [[''refresh-mode''|00001004010000#refresh-mode]] is set to ""true""
 * [[Authentication is enabled|00001010040100]], and you [[provide a valid access token|00001012050600]], while your [[user role|00001010070300]] is not ""creator""
-* Authentication is enabled, you are either an anonymous user or your user role is ""creator"", and Zettelstore was started with the ''run-simple'' command or ''refresh-mode'' is set to ""true"".
+* Authentication is enabled, your user role is ""creator"", and Zettelstore was started with the ''run-simple'' command or ''refresh-mode'' is set to ""true"".
+* Authentication is enabled, you are an anonymous user, and Zettelstore was started with the ''run-simple'' command.
 
 === HTTP Status codes
 ; ''204''

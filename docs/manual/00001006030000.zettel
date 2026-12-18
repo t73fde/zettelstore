@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20250708154024
+modified: 20261218165308
 
 All [[supported metadata keys|00001006020000]] conform to a type.
 
@@ -23,7 +23,7 @@ User-defined metadata keys conform also to a type, based on the suffix of the ke
 | ''-zids''  | [[IdentifierSet|00001006032500]]
 | any other suffix | [[EString|00001006031500]]
 
-The name of the metadata key is bound to the key type
+The name of the metadata key is bound to the key type.
 
 Every key type has an associated validation rule to check values of the given type.
 There is also a rule how values are matched, e.g. against a [[search value|00001007706000]] when selecting some zettel.

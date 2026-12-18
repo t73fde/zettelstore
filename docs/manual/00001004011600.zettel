@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20220307112918
-modified: 20260727185359
+modified: 20261218165809
 
 Most applications should configure the memory box explicitly.
 Configure the memory box by appending query parameters to the base box URI ''mem:''.
@@ -12,7 +12,7 @@ Configure the memory box by appending query parameters to the base box URI ''mem
 The following parameters are supported:
 
 |= Parameter|Description|Default value>|Maximum value>
-|max-bytes|Maximum storage size of the box (in bytes)|65535|1073741824 (1 GiB)
+|max-bytes|Maximum storage size of the box (in bytes)|65535|1073741823 (1 GiB - 1B)
 |max-zettel|Maximum number of zettel|127|65535
 |readonly|Allow only read operations|false|n/a
 |name|Unique name of the box|n/a|n/a
