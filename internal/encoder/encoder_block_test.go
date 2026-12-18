@@ -165,6 +165,17 @@ var tcsBlock = []zmkTestCase{
 		},
 	},
 	{
+		descr: "Listitem with two paragraphs",
+		src:   "* Item\n\n  Para",
+		expect: expectMap{
+			encoderHTML:  `<ul><li><p>Item</p><p>Para</p></li></ul>`,
+			encoderSz:    `(BLOCK (UNORDERED () (ITEM () (PARA (TEXT "Item")) (PARA (TEXT "Para")))))`,
+			encoderSHTML: `((ul (li (p "Item") (p "Para"))))`,
+			encoderText:  "Item\nPara",
+			encoderZmk:   useZmk,
+		},
+	},
+	{
 		descr: "Simple List Quote",
 		src:   "> ToBeOrNotToBe",
 		expect: expectMap{

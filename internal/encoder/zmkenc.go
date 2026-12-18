@@ -306,6 +306,7 @@ func (v *zmkVisitor) visitNestedList(node *sx.Pair, alst *sx.Pair, code byte) {
 			if second {
 				v.b.WriteLn()
 				if zsx.SymPara.IsEqual(inl.Car()) {
+					v.b.WriteLn()
 					v.writePrefixSpaces()
 				}
 			} else {
