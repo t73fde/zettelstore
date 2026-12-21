@@ -4,21 +4,25 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20211204182643
-modified: 20251219142107
+modified: 20261221150109
 
 Zettelstore supports various levels of logging output.
-This allows you to see the inner workings of Zettelstore, or to avoid it.
+This allows you to see the inner workings of Zettelstore, or to hide them.
 
 Each level has an associated name and number.
-A lower number signals more logging output.
+A lower number results in more logging output.
 
 |= Name | Number :| Description
-| Trace | 1 | Show most of the inner workings
-| Debug | 2 | Show many internal values that might be interesting for a [[Zettelstore developer|00000000000005]].
-| Info  | 3 | Display information about an event. In most cases, there is no required action expected from you.
-| Error | 4 | Notify about an error, which was handled automatically. Something is broken. User intervention may be required, some important functionality may be disabled. Monitor the application.
-| Mandatory | 5 | Important message will be shown, e.g. the Zettelstore version at startup time.
-| Disabled | 6 | No messages will be shown
+| TRACE | -8 | Show most of the inner workings.
+| DEBUG | -4 | Show many internal values that might be interesting for a [[Zettelstore developer|00000000000005]].
+| INFO  | 0 | Display information about an event. In most cases, no action is required from you.
+| ERROR | 8 | Notify about an error that was handled automatically. Something is broken. User intervention may be required, and some important functionality may be disabled. Monitor the application.
 
-If you set the logging level to a certain value, only messages with the same or higher numerical value will be shown.
-For example, if you set the logging level to ""error"", messages with levels ""trace"", ""debug"", and ""info"" messages will not be shown, but ""error"" and ""mandatory"" messages will.
+Important messages, e.g. the Zettelstore version at startup time, are always shown, independent of the logging level.
+
+If you set the logging level to a certain value, only messages with the same or a higher numerical value will be shown.
+For example, if you set the logging level to ""ERROR"", messages with levels ""TRACE"", ""DEBUG"", and ""INFO"" will not be shown, but ""ERROR"" and important messages will.
+
+It is possible to set the logging level to numbers other than those given above.
+For example, if the logging level is set to ""4"", ""WARN"" is shown as the name. Since Zettelstore does not emit warnings, the effect is the same as setting the level to ""ERROR"".
+If the logging level is set to ""1"", ""INFO+1"" is shown as the name. In this case, ""INFO"" messages are not shown either.

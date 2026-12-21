@@ -4,7 +4,7 @@ role: manual
 tags: #manual #tutorial #zettelmarkup #zettelstore
 syntax: zmk
 created: 20220810182917
-modified: 20260612185027
+modified: 20261221164556
 
 [[Zettelmarkup|00001007000000]] allows you to leave your text as it is, at least in many situations.
 Some characters have a special meaning, but you have to enter them in a defined way to see a visible change.
@@ -58,7 +58,7 @@ This is rendered as:
 * Third item
 :::
 
-Similar, a numbered list element begins a line with the number sign (sic!) followed by a space character:
+Similarly, a numbered list element begins a line with the number sign (sic!) followed by a space character:
 
 ```zmk
 # First item

@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210212135017
-modified: 20251218184009
+modified: 20261221164404
 
 Values of this type denote a point in time.
 
@@ -18,7 +18,7 @@ Must be a sequence of 4, 6, 8, 10, 12, or 14 digits (""0""--""9"") (similar to a
 * mm is the minute,
 * ss is the second.
 
-If the sequence is less than 14 digits, they are expanded with the following rule:
+If the sequence contains fewer than 14 digits, it is expanded according to the following rule:
 
 * YYYY is expanded to YYYY0101000000
 * YYYYMM is expanded to YYYYMM01000000

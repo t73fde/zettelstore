@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20220805150154
-modified: 20261216161314
+modified: 20261221160717
 
 A search term allows you to specify one search restriction.
 The result [[search expression|00001007700000]], which contains more than one search term, will be the application of all restrictions.
@@ -59,9 +59,6 @@ A search term can be one of the following (the first three terms are collectivel
 
   Example: ``ORDER id ORDER created`` will be interpreted as ``ORDER id``.
 * The string ''RANDOM'' will provide a random order of the resulting list.
-
-  Currently, only the first term specifying the order of the resulting list will be used.
-  Other ordering terms will be ignored.
 
   A random order specification will be ignored, if there is an explicit ordering given.
 

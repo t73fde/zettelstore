@@ -4,7 +4,7 @@ role: manual
 tags: #api #manual #zettelstore
 syntax: zmk
 created: 20220912111111
-modified: 20261216160359
+modified: 20261221164701
 precursor: 00001012051200
 
 The [[endpoint|00001012920000]] ''/z'' also allows you to filter the list of all zettel[^If [[authentication is enabled|00001010040100]], you must include a valid [[access token|00001012050200]] in the ''Authorization'' header] and optionally specify some actions.
@@ -70,7 +70,7 @@ zettel	00010000000000 00000000090001
 
 The result is a text file.
 The first word, separated by a horizontal tab (U+0009) contains the role name.
-The rest of the line consists of zettel identifier, where the corresponding zettel have this role.
+The rest of the line consists of zettel identifiers, where the corresponding zettel have this role.
 Zettel identifiers are separated by a space character (U+0020).
 
 Please note that the list is **not** sorted by the role name, so the same request might result in a different order.

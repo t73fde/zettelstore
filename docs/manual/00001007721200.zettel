@@ -4,7 +4,7 @@ role: manual
 tags: #manual #zettelstore
 syntax: zmk
 created: 20211119133357
-modified: 20260612183835
+modified: 20261221151234
 
 The value of a personal Zettelstore is determined in part by explicit connections between related zettel.
 If the number of zettel grows, some of these connections are missing.
@@ -46,5 +46,5 @@ This finds all zettel that contain the phrase ""API"" but do not directly refere
 The directive searches within all zettel whether the title of the specified zettel occurs there.
 The other zettel must not link to the specified zettel.
 The title must not occur within a link (e.g. to another zettel), in a [[heading|00001007030300]], in a [[citation|00001007040340]], and must have a uniform formatting.
-The match must be exact, but is case-insensitive.
-For example ""API"" does not match ""API:"".
+The match must be exact, but is case-insensitive and ignores punctuation.
+For example ""API"" does not match ""APIx"", but it does match ""API:"".

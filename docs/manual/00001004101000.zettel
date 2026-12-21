@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210510141304
-modified: 20261207130742
+modified: 20261221162730
 
 ; [!bye|''bye'']
 : Closes the connection to the administrator console.
@@ -44,9 +44,9 @@ modified: 20261207130742
 ; [!log-level|''log-level'']
 : Displays or sets the [[logging level|00001004059700]] for the kernel or a service.
 
-  ``log-level`` shows all known log level.
+  ``log-level`` shows all known log levels.
 
-  ``log-level NAME`` shows log level for the given service or for the kernel.
+  ``log-level NAME`` shows the log level for the given service or for the kernel.
 
   ``log-level NAME VALUE`` sets the log level for the given service or for the kernel.
   ''VALUE'' is either the name of the log level or its numerical value.

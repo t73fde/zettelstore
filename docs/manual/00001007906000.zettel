@@ -4,7 +4,7 @@ role: manual
 tags: #manual #tutorial #zettelmarkup #zettelstore
 syntax: zmk
 created: 20220811115501
-modified: 20260612170354
+modified: 20261221164516
 
 After you have [[learned|00001007903000]] the basic concepts and markup of Zettelmarkup (paragraphs, emphasized text, and lists), this zettel introduces you to the concepts of links, thematic breaks, and headings.
 
@@ -17,7 +17,7 @@ A connection can be specified within a paragraph via [[Links|00001007040310]].
 * A link always starts with two left square bracket characters and ends with two right square bracket characters: ''[[...]]''.
 * Within these character sequences you specify the [[zettel identifier|00001006050000]] of the zettel you want to reference: ''[[00001007903000]]'' will connect to zettel containing the first steps into Zettelmarkup.
 * In addition, you should give the link a more readable description.
-  This is done by prepending the description before the reference and use the vertical bar character to separate both: ''[[First Steps|00001007903000]]''.
+  This is done by prepending the description before the reference and using the vertical bar character to separate both: ''[[First Steps|00001007903000]]''.
 
 You are not restricted to reference your zettel.
 Alternatively, you might specify a URL of an external website: ''[[Zettelstore|https://zettelstore.de/]]''.
@@ -36,7 +36,7 @@ Again, you probably see a principle.
 
 Sometimes, you want to insert a thematic break into your text, because two paragraphs do not separate enough.
 In Zettelmarkup this is done by entering three or more hyphen-minus characters at the beginning of a new line.
-You must not include blank lines around this line, but it can be more readable, if you want to look at the Zettelmarkup text.
+You need not to include blank lines around this line, but it can be more readable, if you want to look at the Zettelmarkup text.
 
 ```zmk
 First paragraph.
@@ -62,9 +62,9 @@ Second paragraph.
 Try it!
 
 This might be the time to relax a rule about paragraphs.
-You must not specify a blank line to end a paragraph.
+In many cases, you need not to specify a blank line to end a paragraph.
 Any Zettelmarkup that must start at the beginning of a new line will end a previous paragraph.
-Similar, a blank line must not precede a paragraph.
+Similar, a blank line need not to precede a paragraph.
 
 This applies also to lists, as given in the first steps, as well as other [[similar markup|00001007030000]] you will probably use later.
 

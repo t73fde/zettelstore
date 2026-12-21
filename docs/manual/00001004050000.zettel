@@ -4,7 +4,7 @@ role: manual
 tags: #command #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20250627160307
+modified: 20261221125753
 
 Zettelstore is not just a service that provides services of a zettelkasten.
 It allows some tasks to be executed at the command line.
@@ -16,8 +16,7 @@ zettelstore
 ```
 This is equivalent to calling it this way:
 ```sh
-mkdir -p ./zettel
-zettelstore run -d ./zettel -c ./.zscfg
+zettelstore run-simple
 ```
 Typically this is done by starting Zettelstore via a graphical user interface by double-clicking its file icon.
 === Sub-commands

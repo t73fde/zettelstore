@@ -4,7 +4,7 @@ role: manual
 tags: #api #manual #reference #zettelstore
 syntax: zmk
 created: 20230403161845
-modified: 20260713150854
+modified: 20261221163933
 
 === ''TEXT''
 :::syntax
@@ -51,7 +51,7 @@ The __InlineElement__ at the end of the list is interpreted as describing text.
 :::syntax
 __EmbedBLOB__ **=** ''(EMBED-BLOB'' [[__Attributes__|00001012931000#attribute]] String,,1,, String,,2,, [[__InlineElement__|00001012931600]] &hellip; '')''.
 :::
-If used if some processed image has to be embedded inside some inline material.
+It is used if some processed image has to be embedded inside some inline material.
 The first string specifies the syntax of the image content.
 The second string contains the image content.
 If the syntax is ""''svg''"", the image content is not encoded further.
@@ -67,7 +67,7 @@ The string contains the citation key.
 :::syntax
 __Mark__ **=** ''(MARK'' [[__Attributes__|00001012931000#attribute]] String [[__InlineElement__|00001012931600]] &hellip; '')''.
 :::
-The mark elements marks the text with an user-defined identifier.
+The mark element marks the text with an user-defined identifier.
 The string is the identifier.
 The remaining elements are the marked content, represented as a sequence of __InlineElement__s.
 
@@ -78,7 +78,7 @@ __Endnote__ **=** ''(ENDNOTE'' [[__Attributes__|00001012931000#attribute]] [[__I
 Specifies endnote / footnote text.
 
 === ''FORMAT-*''
-The following lists specifies some inline text formatting.
+The following elements specify some inline text formatting.
 The structure is always the same, the initial symbol denotes the actual formatting.
 
 :::syntax

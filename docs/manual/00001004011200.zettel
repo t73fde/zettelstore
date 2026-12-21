@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261204143145
+modified: 20261221160502
 
 Zettelstore must store its zettel somewhere.
 In most cases you want to store your zettel as files in a directory.
@@ -46,7 +46,9 @@ This allows you to overwrite zettel from other boxes, e.g. the predefined zettel
 Every box has a unique ""name"".
 The name of a box can be assigned if you set the URI query parameter ''name'' to its desired value.
 It is an error if you give the same name twice.
-If no query parameter ''name'' is given, Zettelstore checks whether the URI scheme can be used as a unique name.
+
+If no query parameter ''name'' is given, Zettelstore uses the last element of the URI path (without extension) as the name, e.g. ""zettel"" for ''dir:./zettel''.
+Otherwise, Zettelstore checks whether the URI scheme can be used as a unique name.
 As a last resort, a name is calculated by the URI position, and optionally made unique by adding the value of another counter.
 
 If you use the ''mem:'' box, where zettel are stored in volatile memory, it only makes sense if you configure it as ''box-uri-1''.

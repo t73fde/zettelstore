@@ -4,7 +4,7 @@ role: manual
 tags: #api #manual #reference #zettelstore
 syntax: zmk
 created: 20230403153903
-modified: 20261208160714
+modified: 20261221164047
 
 Zettel in a [[Sz encoding|00001012920516]] are represented as a [[symbolic expression|00001012930000]].
 To process these symbolic expressions, you need to know, how a specific part of a zettel is represented by a symbolic expression.
@@ -81,5 +81,5 @@ Therefore, a [[__BlockElement__|00001012931400]] or an [[__InlineElement__|00001
 
 ==== ''*ZSX-ID*''
 The symbol ''*ZSX-ID*'' is a special [[__Attributes__|00001012931000#attribute]] key.
-It denotes an unique identifier.
+It denotes a unique identifier.
 For example, used for [[heading|00001012931400#heading]] or [[mark|00001012931600#mark]] elements, when needed by encoding the zettel.

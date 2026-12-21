@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261204141221
+modified: 20261221160146
 
 Although you are free to define your own metadata, by using any key (according to the [[syntax|00001006010000]]), some keys have a special meaning that is enforced by Zettelstore.
 See the computed [[list of supported metadata keys|00000000000090]] for details.
@@ -63,7 +63,16 @@ The following list describes the supported metadata keys in alphabetical order.
   This is a managed value.
   If you work through Zettelstore, the value is set automatically.
 
-  If it is not stored within a zettel, it will be computed based on the value of the [[Zettel Identifier|00001006050000]]: if it contains a value >= 19700101000000, it will be coerced to a date/time; otherwise the version time of the running software will be used.
+  If it is not stored within a zettel, it is computed from the [[zettel identifier|00001006050000]].
+  The identifier is read as a date and time in the format ""YYYYMMDDhhmmss"".
+  Parts that do not form a valid date or time are adjusted to the nearest valid value.
+  A month is limited to the range 01 to 12.
+  A day is limited to the range from 01 to the last day of the month, taking leap years into account.
+  Hours are limited to at most 23, minutes and seconds to at most 59.
+  For example, the identifier ""20230231250000"" results in the value ""20230228230000"".
+
+  Identifiers less than or equal to ""00010101000000"" do not denote a usable date.
+  In this case, the value is ""00010101000000"".
 
   Please note that the value of ''created'' will be different (in most cases) to the value of [[''id''|#id]] / the zettel identifier, because it is exact up to the second.
   When calculating a zettel identifier, Zettelstore tries to set the second value to zero, if possible.
@@ -96,9 +105,10 @@ The following list describes the supported metadata keys in alphabetical order.
   The box that contains the zettel determines the identifier.
   A value entered by hand in the metadata does not change the identifier of a zettel whose file name contains an identifier.
 
-  Whenever Zettelstore stores the zettel, it also writes the identifier into the metadata of the zettel.
-  This stored value is only a fallback, for the case that the file is renamed in such a way that its name no longer contains an identifier.
-  If the name of the file contains an identifier, that one is used and the stored value is ignored.
+  Whenever Zettelstore stores a zettel, it also writes its identifier into the metadata of the zettel.
+  Zettelstore itself does not use this stored value: the identifier is always taken from the file name.
+  The stored value is a backup for you.
+  If a file is renamed in such a way that its name no longer contains the identifier, you can use the stored value to add it to the file name again.
 ; [!index-state|''index-state'']
 : Is a property that is set only if the search index cannot provide all property values for the zettel.
   If it is set, the properties that depend on the search index are not calculated.
