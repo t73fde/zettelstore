@@ -36,9 +36,8 @@ type urlBuilder interface {
 }
 
 type htmlGenerator struct {
-	th    *shtml.Evaluator
-	lang  string
-	symAt *sx.Symbol
+	th   *shtml.Evaluator
+	lang string
 }
 
 func (wui *WebUI) createGenerator(builder urlBuilder, lang string) *htmlGenerator {
@@ -209,11 +208,8 @@ func (g *htmlGenerator) metaSxn(m *meta.Meta) *sx.Pair {
 		if !isPair {
 			continue
 		}
-		if !att.Car().IsEqual(g.symAt) {
-			continue
-		}
 		a := make(zsx.Attributes, 32)
-		for aelem := range att.Tail().Values() {
+		for aelem := range att.Values() {
 			if p, ok := sx.GetPair(aelem); ok {
 				key := p.Car()
 				val := p.Cdr()
