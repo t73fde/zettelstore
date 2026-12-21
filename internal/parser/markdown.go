@@ -86,7 +86,12 @@ func (p *mdP) acceptBlock(node gmAst.Node) *sx.Pair {
 		return p.acceptTextBlock(n)
 	case *gmAst.Heading:
 		level := min(n.Level, 5)
-		return zsx.MakeHeading(nil, level, p.acceptInlineChildren(n))
+		text := p.acceptInlineChildren(n)
+		if text == nil {
+			// ATX headings can be empty in CommonMark
+			text = sx.Cons(zsx.MakeText(""), sx.Nil())
+		}
+		return zsx.MakeHeading(nil, level, text)
 	case *gmAst.ThematicBreak:
 		return zsx.MakeThematic(nil /*TODO*/)
 	case *gmAst.CodeBlock:

@@ -87,6 +87,10 @@ func TestMarkdown(t *testing.T) {
 			src:    "| abc | def |\n| --- | --- |",
 			syntax: emark,
 			exp:    `(BLOCK (TABLE () (ROW () (CELL () (TEXT "abc")) (CELL () (TEXT "def")))))`},
+		{name: "heading-no-inline",
+			src:    "#",
+			syntax: emark,
+			exp:    `(BLOCK (HEADING () 1 (TEXT "")))`},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
