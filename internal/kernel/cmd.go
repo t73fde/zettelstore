@@ -389,7 +389,7 @@ func cmdLogLevel(sess *cmdSession, _ string, args []string) bool {
 
 	if len(args) == 1 {
 		lvl := srv.GetLevel()
-		sess.println(strconv.Itoa(int(lvl)), lvl.String())
+		sess.println(strconv.Itoa(int(lvl)), logging.LevelString(lvl))
 		return true
 	}
 
