@@ -76,7 +76,7 @@ func (a *WebAPI) writePlainData(ctx context.Context, w http.ResponseWriter, zid 
 	var contentType string
 	var err error
 
-	z, err := getZettel.Run(ctx, zid, false)
+	z, err := getZettel.Run(ctx, zid, true)
 	if err != nil {
 		a.reportUsecaseError(w, err)
 		return
@@ -112,7 +112,7 @@ func (a *WebAPI) writePlainData(ctx context.Context, w http.ResponseWriter, zid 
 }
 
 func (a *WebAPI) writeSzData(ctx context.Context, w http.ResponseWriter, zid id.Zid, part partType, getZettel usecase.GetZettel) {
-	z, err := getZettel.Run(ctx, zid, false)
+	z, err := getZettel.Run(ctx, zid, true)
 	if err != nil {
 		a.reportUsecaseError(w, err)
 		return
