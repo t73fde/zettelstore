@@ -4,7 +4,7 @@ role: manual
 tags: #api #manual #reference #zettelstore
 syntax: zmk
 created: 20230403153903
-modified: 20261221164047
+modified: 20261221184706
 
 Zettel in a [[Sz encoding|00001012920516]] are represented as a [[symbolic expression|00001012930000]].
 To process these symbolic expressions, you need to know, how a specific part of a zettel is represented by a symbolic expression.
@@ -59,7 +59,7 @@ __Inline__ **=** ''(INLINE'' [[__InlineElement__|00001012931600]] &hellip; '')''
 Attributes are represented by the following schema.
 
 :::syntax
-__Attribute__ **=** ''('' **[** [[__AttributeKeyValue__|00001012931800]] &hellip; **]** ')'.
+__Attribute__ **=** ''('' **[** [[__AttributeKeyValue__|00001012931800]] &hellip; **]** '')''.
 :::
 
 Either, there are no attributes.

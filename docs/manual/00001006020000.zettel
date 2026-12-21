@@ -4,7 +4,7 @@ role: manual
 tags: #manual #meta #reference #zettel #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261221160146
+modified: 20261221184931
 
 Although you are free to define your own metadata, by using any key (according to the [[syntax|00001006010000]]), some keys have a special meaning that is enforced by Zettelstore.
 See the computed [[list of supported metadata keys|00000000000090]] for details.
@@ -222,7 +222,7 @@ The following list describes the supported metadata keys in alphabetical order.
 
   This is a property.
 ; [!user-id|''user-id'']
-: Provides some unique user identification for an [[user zettel|00001010040200]].
+: Provides some unique user identification for a [[user zettel|00001010040200]].
   It is used as a user name for authentication.
 
   It is only used for zettel with a ''role'' value of ""user"".
