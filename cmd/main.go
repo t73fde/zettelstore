@@ -95,15 +95,15 @@ func init() {
 	})
 }
 
-func fetchStartupConfiguration(fs *flag.FlagSet) (string, *meta.Meta) {
+func fetchStartupConfiguration(fs *flag.FlagSet) (string, *meta.Meta, error) {
 	if configFlag := fs.Lookup("c"); configFlag != nil {
 		if filename := configFlag.Value.String(); filename != "" {
 			content, err := readConfiguration(filename)
-			return filename, createConfiguration(content, err)
+			return filename, createConfiguration(content, err), err
 		}
 	}
 	filename, content, err := searchAndReadConfiguration()
-	return filename, createConfiguration(content, err)
+	return filename, createConfiguration(content, err), err
 }
 
 func createConfiguration(content []byte, err error) *meta.Meta {
@@ -124,8 +124,8 @@ func searchAndReadConfiguration() (string, []byte, error) {
 	return "", nil, os.ErrNotExist
 }
 
-func getConfig(fs *flag.FlagSet) (string, *meta.Meta) {
-	filename, cfg := fetchStartupConfiguration(fs)
+func getConfig(fs *flag.FlagSet) (string, *meta.Meta, error) {
+	filename, cfg, err := fetchStartupConfiguration(fs)
 	fs.Visit(func(flg *flag.Flag) {
 		switch flg.Name {
 		case "p":
@@ -151,7 +151,7 @@ func getConfig(fs *flag.FlagSet) (string, *meta.Meta) {
 			cfg.Set(keyVerbose, meta.Value(flg.Value.String()))
 		}
 	})
-	return filename, cfg
+	return filename, cfg, err
 }
 
 func deleteConfiguredBoxes(cfg *meta.Meta) {
@@ -273,7 +273,11 @@ func executeCommand(name string, args ...string) int {
 		fmt.Fprintf(os.Stderr, "%s: unable to parse flags: %v %v\n", name, args, err)
 		return 1
 	}
-	filename, cfg := getConfig(fs)
+	filename, cfg, err := getConfig(fs)
+	if err != nil && filename != "" {
+		fmt.Fprintf(os.Stderr, "configuration file %q: %v\n", filename, err)
+		return 2
+	}
 	if !setServiceConfig(cfg, command) {
 		fs.Usage()
 		return 2
