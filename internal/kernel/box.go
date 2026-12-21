@@ -124,10 +124,14 @@ func (ps *boxService) Stop(*Kernel) {
 }
 
 func (ps *boxService) GetStatistics() []KeyValue {
-	var st box.Stats
 	ps.mxService.RLock()
-	ps.manager.ReadStats(&st)
+	mgr := ps.manager
 	ps.mxService.RUnlock()
+	if mgr == nil {
+		return nil
+	}
+	var st box.Stats
+	mgr.ReadStats(&st)
 	return []KeyValue{
 		{Key: "Read-only", Value: strconv.FormatBool(st.ReadOnly)},
 		{Key: "Managed boxes", Value: strconv.Itoa(st.NumManagedBoxes)},
@@ -136,13 +140,19 @@ func (ps *boxService) GetStatistics() []KeyValue {
 }
 
 func (ps *boxService) dumpIndex(w io.Writer) {
-	ps.manager.Dump(w)
+	ps.mxService.RLock()
+	mgr := ps.manager
+	ps.mxService.RUnlock()
+	if mgr != nil {
+		mgr.Dump(w)
+	}
 }
 
 func (ps *boxService) Refresh() error {
 	ps.mxService.RLock()
-	defer ps.mxService.RUnlock()
-	if ps.manager != nil {
+	mgr := ps.manager
+	ps.mxService.RUnlock()
+	if mgr != nil {
 		return ps.manager.Refresh(context.Background())
 	}
 	return nil

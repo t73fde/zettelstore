@@ -225,6 +225,4 @@ func (ws *webService) Stop(*Kernel) {
 	ws.mxService.Unlock()
 }
 
-func (*webService) GetStatistics() []KeyValue {
-	return nil
-}
+func (*webService) GetStatistics() []KeyValue { return nil }

@@ -68,13 +68,17 @@ func (is *indexService) Stop(*Kernel) {
 }
 
 func (is *indexService) GetStatistics() []KeyValue {
+	is.mxService.RLock()
+	idx := is.indexer
+	is.mxService.RUnlock()
+	if idx == nil {
+		return nil
+	}
 	st := index.Stats{
 		Failure:        "n/a",
 		RebuildFailure: "n/a",
 	}
-	is.mxService.RLock()
-	is.indexer.ReadStats(&st)
-	is.mxService.RUnlock()
+	idx.ReadStats(&st)
 	result := make([]KeyValue, 0, 19+len(st.WordCount))
 	result = append(result, []KeyValue{
 		{Key: "Ready", Value: fmt.Sprint(st.Ready)},
