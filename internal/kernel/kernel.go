@@ -60,13 +60,12 @@ type Kernel struct {
 	profileFile *os.File
 	profile     *pprof.Profile
 
-	self  kernelService
-	core  coreService
-	cfg   configService
-	auth  authService
-	index indexService
-	box   boxService
-	web   webService
+	self kernelService
+	core coreService
+	cfg  configService
+	auth authService
+	box  boxService
+	web  webService
 
 	srvs     map[Service]*serviceDescr
 	srvNames map[string]serviceData
@@ -106,7 +105,6 @@ func createKernel() *Kernel {
 		CoreService:   {srv: &kern.core, name: "core", logLevel: defaultNormalLogLevel},
 		ConfigService: {srv: &kern.cfg, name: "config", logLevel: defaultNormalLogLevel},
 		AuthService:   {srv: &kern.auth, name: "auth", logLevel: defaultNormalLogLevel},
-		IndexService:  {srv: &kern.index, name: "index", logLevel: defaultNormalLogLevel},
 		BoxService:    {srv: &kern.box, name: "box", logLevel: defaultNormalLogLevel},
 		WebService:    {srv: &kern.web, name: "web", logLevel: defaultNormalLogLevel},
 	}
@@ -128,8 +126,7 @@ func createKernel() *Kernel {
 		CoreService:   {KernelService},
 		ConfigService: {CoreService},
 		AuthService:   {CoreService},
-		IndexService:  {ConfigService},
-		BoxService:    {CoreService, ConfigService, AuthService, IndexService},
+		BoxService:    {CoreService, ConfigService, AuthService},
 		WebService:    {ConfigService, AuthService, BoxService},
 	}
 	kern.depStop = make(serviceDependency, len(kern.depStart))
@@ -157,7 +154,6 @@ const (
 	CoreService           // Manages startup specific functionality
 	ConfigService         // Provides access to runtime configuration
 	AuthService           // Manages authentication
-	IndexService          // Index allows to search faster
 	BoxService            // Boxes provide zettel
 	WebService            // Access to Zettelstore through Web-based API and WebUI
 )
@@ -691,8 +687,8 @@ func (kern *Kernel) SetCreators(
 	setupWebServer SetupWebServerFunc,
 ) {
 	kern.auth.createManager = createAuthManager
-	kern.index.create = createIndexer
 	kern.box.createManager = createBoxManager
+	kern.box.createIndexer = createIndexer
 	kern.web.setupServer = setupWebServer
 }
 

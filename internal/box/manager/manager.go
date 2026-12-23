@@ -17,7 +17,6 @@ package manager
 import (
 	"context"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/url"
 	"path/filepath"
@@ -485,9 +484,6 @@ func (mgr *Manager) ReadStats(st *box.Stats) {
 	}
 	st.ZettelTotal = sumZettel
 }
-
-// Dump internal data structures to a Writer.
-func (mgr *Manager) Dump(w io.Writer) { mgr.index.Dump(w) }
 
 func (mgr *Manager) checkContinue(ctx context.Context) error {
 	if mgr.State() != box.StartStateStarted {

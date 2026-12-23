@@ -49,10 +49,10 @@ func TestNextZid(t *testing.T) {
 
 func TestListZettel(t *testing.T) {
 	const (
-		ownerZettel      = 68
-		configRoleZettel = 44
-		writerZettel     = ownerZettel - 30
-		readerZettel     = ownerZettel - 30
+		ownerZettel      = 67
+		configRoleZettel = 43
+		writerZettel     = ownerZettel - 29
+		readerZettel     = ownerZettel - 29
 		creatorZettel    = 13
 		publicZettel     = 8
 	)

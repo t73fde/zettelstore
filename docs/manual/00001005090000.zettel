@@ -4,7 +4,7 @@ role: manual
 tags: #manual #reference #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261126132820
+modified: 20261223163929
 
 The following table lists all predefined zettel with their purpose.
 
@@ -28,7 +28,6 @@ However, metadata is always indexed, e.g. ""[[query:title:license]]"" will find 
 | [[00000000000014]] | Zettelstore Configuration Service | (will show some details about system configuration)
 | [[00000000000015]] | Zettelstore Authentication Service | (will show some details about authentication)
 | [[00000000000020]] | Zettelstore Box Service | Contains some statistics about zettel boxes
-| [[00000000000022]] | Zettelstore Index Service | Some statistics about the search index
 | [[00000000000080]] | Zettelstore Web Service | (will show some details about the web service)
 | [[00000000000090]] | Zettelstore Supported Metadata Keys | Contains all supported metadata keys, their [[types|00001006030000]], and more
 | [[00000000000092]] | Zettelstore Supported Parser | Lists all supported values for metadata [[syntax|00001006020000#syntax]] that are recognized by Zettelstore

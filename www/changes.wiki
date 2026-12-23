@@ -2,6 +2,10 @@
 
 <a id="4_0"></a>
 <h2>Changes for Version 4.0.0 (pending)</h2>
+  *  Merge the kernel service indexer and the box service into a single unit.
+     They are mutually dependent and must not be treated as separate components
+     or as having a one-way dependency.
+     (breaking)
 
 <a id="3_1"></a>
 <h2>Changes for Version 3.1.0 (2026-11-20)</h2>

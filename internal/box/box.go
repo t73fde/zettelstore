@@ -18,7 +18,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 
 	"t73f.de/r/zsc/domain/id"
 	"t73f.de/r/zsc/domain/meta"
@@ -194,9 +193,6 @@ type Manager interface {
 
 	// ReadStats populates st with box statistics
 	ReadStats(st *Stats)
-
-	// Dump internal data to a Writer.
-	Dump(w io.Writer)
 }
 
 // UpdateReason gives an indication, why the ObserverFunc was called.

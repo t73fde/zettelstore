@@ -62,7 +62,6 @@ var myZettel = map[id.Zid]genFns{
 	id.ZidConfigService:        makeSrvGen(kernel.ConfigService, "Configuration"),
 	id.ZidAuthService:          makeSrvGen(kernel.AuthService, "Authentication"),
 	id.ZidBoxService:           makeSrvGen(kernel.BoxService, "Box"),
-	id.ZidIndexService:         makeSrvGen(kernel.IndexService, "Index"),
 	id.ZidWebService:           makeSrvGen(kernel.WebService, "Web"),
 	id.ZidMetadataKey:          {genKeysM, genKeysC},
 	id.ZidParser:               {genParserM, genParserC},

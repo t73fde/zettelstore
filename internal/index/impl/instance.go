@@ -208,6 +208,7 @@ func (in *instance) searchContains(s string) queryResult {
 func (in *instance) enrich(m *meta.Meta) {
 	dzid, found := in.dict.Find(m.Zid)
 	if !found {
+		in.logger.Debug("no enrich data found", "zid", m.Zid)
 		in.store.stats.enrichMissed.Add(1)
 		m.Set(meta.KeyIndexState, meta.ValueIndexStateUnindexed)
 		return
@@ -238,6 +239,7 @@ func (in *instance) enrich(m *meta.Meta) {
 
 	switch {
 	case !known:
+		in.logger.Debug("zettel not in store", "zid", m.Zid)
 		in.store.stats.enrichMissed.Add(1)
 		m.Set(meta.KeyIndexState, meta.ValueIndexStateUnindexed)
 	case updated:

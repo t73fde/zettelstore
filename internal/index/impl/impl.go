@@ -61,8 +61,9 @@ type buildInfo struct {
 
 // New creates a new index object.
 func New(config config.Config, stopService func(error)) *Index {
+	boxLogger := kernel.Main.GetLogger(kernel.BoxService)
 	return &Index{
-		logger:      kernel.Main.GetLogger(kernel.IndexService),
+		logger:      boxLogger.With("system", "INDEX"),
 		config:      config,
 		retriever:   nil,
 		stopService: stopService,
