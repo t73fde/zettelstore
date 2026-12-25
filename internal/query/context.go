@@ -158,8 +158,7 @@ type contextTask struct {
 	maxCost  float64
 	maxCount int
 	minCount int
-	tagMetas map[string][]*meta.Meta
-	tagZids  map[string]roster.Roster[id.Zid] // just the zids of tagMetas
+	tagZids  map[string]roster.Roster[id.Zid] // zids of a given tag
 	metaZid  map[id.Zid]*meta.Meta            // maps zid to meta for all meta retrieved with tags
 }
 
@@ -176,7 +175,6 @@ func newContextQueue(
 		maxCost:  maxCost,
 		maxCount: maxCount,
 		minCount: minCount,
-		tagMetas: make(map[string][]*meta.Meta),
 		tagZids:  make(map[string]roster.Roster[id.Zid]),
 		metaZid:  make(map[id.Zid]*meta.Meta),
 	}
@@ -329,18 +327,17 @@ func (ct *contextTask) updateTagData(
 	ctx context.Context,
 	logger *slog.Logger,
 	tag string,
-) (zids roster.Roster[id.Zid]) {
-	if _, found := ct.tagMetas[tag]; found {
-		return ct.tagZids[tag]
+) roster.Roster[id.Zid] {
+	if zids, found := ct.tagZids[tag]; found {
+		return zids
 	}
-	q := Parse(meta.KeyTags + webapi.SearchOperatorHas + tag +
-		" " + webapi.OrderDirective + " " + webapi.ReverseDirective + " " + meta.KeyID)
+	q := Parse(meta.KeyTags + webapi.SearchOperatorHas + tag + " " + webapi.OrderDirective + " " + meta.KeyID)
 	ml, err := ct.port.SelectMeta(ctx, nil, q)
 	if err != nil {
 		logger.DebugContext(ctx, "Error in SelectMeta ignored", "error", err, "query", q)
 		ml = nil
 	}
-	ct.tagMetas[tag] = ml
+	var zids roster.Roster[id.Zid]
 	zids.Grow(len(ml))
 	for _, m := range ml {
 		zid := m.Zid
