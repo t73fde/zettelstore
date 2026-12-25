@@ -70,7 +70,7 @@ func setupRouting(webSrv server.Server, boxManager box.Manager, authManager auth
 	ucGetZettel := usecase.NewGetZettel(protectedBoxManager)
 	ucParseZettel := usecase.NewParseZettel(rtConfig, ucGetZettel)
 	ucGetReferences := usecase.NewGetReferences()
-	ucQuery := usecase.NewQuery(protectedBoxManager)
+	ucQuery := usecase.NewQuery(ucLogger, protectedBoxManager)
 	ucEvaluate := usecase.NewEvaluate(rtConfig, &ucGetZettel, &ucQuery)
 	ucQuery.SetEvaluate(&ucEvaluate)
 	ucTagZettel := usecase.NewTagZettel(protectedBoxManager, &ucQuery)

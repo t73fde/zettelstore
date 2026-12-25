@@ -15,6 +15,7 @@ package usecase
 
 import (
 	"context"
+	"log/slog"
 	"slices"
 	"strings"
 
@@ -41,13 +42,14 @@ type QueryPort interface {
 
 // Query is the data for this use case.
 type Query struct {
+	logger     *slog.Logger
 	port       QueryPort
 	ucEvaluate Evaluate
 }
 
 // NewQuery creates a new use case.
-func NewQuery(port QueryPort) Query {
-	return Query{port: port}
+func NewQuery(logger *slog.Logger, port QueryPort) Query {
+	return Query{logger: logger, port: port}
 }
 
 // SetEvaluate sets the usecase Evaluate, because of circular dependencies.
@@ -95,7 +97,7 @@ func (uc *Query) processDirectives(
 		}
 		switch ds := dir.(type) {
 		case *query.ContextSpec:
-			metaList, err = ds.Execute(ctx, metaList, uc.port)
+			metaList, err = ds.Execute(ctx, uc.logger, metaList, uc.port)
 		case *query.ThreadSpec:
 			metaList, err = ds.Execute(ctx, metaList, uc.port)
 		case *query.IdentSpec:

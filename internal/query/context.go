@@ -17,6 +17,7 @@ import (
 	"container/heap"
 	"context"
 	"iter"
+	"log/slog"
 	"math"
 	"slices"
 	"strings"
@@ -59,6 +60,7 @@ func (spec *ContextSpec) Print(pe *PrintEnv) {
 // Execute the specification.
 func (spec *ContextSpec) Execute(
 	ctx context.Context,
+	logger *slog.Logger,
 	startList []*meta.Meta,
 	port ContextPort,
 ) ([]*meta.Meta, error) {
@@ -93,7 +95,7 @@ func (spec *ContextSpec) Execute(
 			tasks.addPair(ctx, key, val, cost, level, dir, isDirected)
 		}
 		if spec.full {
-			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, dir)
+			tasks.addTags(ctx, logger, m.GetFields(meta.KeyTags), cost, level, dir)
 		}
 	}
 	return result, nil
@@ -172,7 +174,7 @@ func newContextQueue(
 		port:     port,
 		expanded: make(map[id.Zid]ctxDir),
 		maxCost:  maxCost,
-		maxCount: max(maxCount, minCount),
+		maxCount: maxCount,
 		minCount: minCount,
 		tagMetas: make(map[string][]*meta.Meta),
 		tagZids:  make(map[string]roster.Roster[id.Zid]),
@@ -297,6 +299,7 @@ func setRefCostFactor(numReferences int) float64 {
 
 func (ct *contextTask) addTags(
 	ctx context.Context,
+	logger *slog.Logger,
 	tagSeq iter.Seq[string],
 	baseCost float64,
 	level uint,
@@ -305,7 +308,7 @@ func (ct *contextTask) addTags(
 	tags := slices.Collect(tagSeq)
 	var zidSet roster.Roster[id.Zid]
 	for _, tag := range tags {
-		zs := ct.updateTagData(ctx, tag)
+		zs := ct.updateTagData(ctx, logger, tag)
 		zidSet.Or(zs)
 	}
 
@@ -324,6 +327,7 @@ func (ct *contextTask) addTags(
 
 func (ct *contextTask) updateTagData(
 	ctx context.Context,
+	logger *slog.Logger,
 	tag string,
 ) (zids roster.Roster[id.Zid]) {
 	if _, found := ct.tagMetas[tag]; found {
@@ -333,6 +337,7 @@ func (ct *contextTask) updateTagData(
 		" " + webapi.OrderDirective + " " + webapi.ReverseDirective + " " + meta.KeyID)
 	ml, err := ct.port.SelectMeta(ctx, nil, q)
 	if err != nil {
+		logger.DebugContext(ctx, "Error in SelectMeta ignored", "error", err, "query", q)
 		ml = nil
 	}
 	ct.tagMetas[tag] = ml
