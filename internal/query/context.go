@@ -70,27 +70,31 @@ func (spec *ContextSpec) Execute(
 	if maxCount <= 0 {
 		maxCount = 200
 	}
-	tasks := newContextQueue(startList, maxCost, maxCount, spec.minCount, port)
+	startDir := spec.startDir()
+	isDirected := spec.isDirected
+	tasks := newContextQueue(startList, startDir, maxCost, maxCount, spec.minCount, port)
 	result := make([]*meta.Meta, 0, max(spec.minCount, 16))
 	for {
-		m, cost, level, dir := tasks.next()
+		m, cost, level, dir, isNew := tasks.next()
 		if m == nil {
 			break
 		}
 		if level == 1 {
 			cost = min(cost, 4.0)
 		}
-		result = append(result, m)
+		if isNew {
+			result = append(result, m)
+		}
 
 		for key, val := range m.RestAny() {
-			tasks.addPair(ctx, key, val, cost, level, dir, spec)
+			tasks.addPair(ctx, key, val, cost, level, dir, isDirected)
 		}
 		if spec.full {
-			newDir := 0
-			if spec.isDirected {
-				newDir = 1
+			tagDir := dir
+			if isDirected {
+				tagDir = dirForward & startDir
 			}
-			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, newDir)
+			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, tagDir)
 		}
 	}
 	return result
@@ -100,7 +104,7 @@ type ztlCtxItem struct {
 	cost  float64
 	meta  *meta.Meta
 	level uint
-	dir   int8 // <0: backward, >0: forward, =0: not directed
+	dir   ctxDir
 }
 type ztlCtxQueue []ztlCtxItem
 
@@ -148,7 +152,7 @@ func (q *ztlCtxQueue) Pop() any {
 
 type contextTask struct {
 	port     ContextPort
-	seen     roster.Roster[id.Zid]
+	expanded map[id.Zid]ctxDir // zid in map -> already seen, with direction
 	queue    ztlCtxQueue
 	maxCost  float64
 	maxCount int
@@ -160,13 +164,14 @@ type contextTask struct {
 
 func newContextQueue(
 	startList []*meta.Meta,
+	startDir ctxDir,
 	maxCost float64,
 	maxCount, minCount int,
 	port ContextPort,
 ) *contextTask {
 	result := &contextTask{
 		port:     port,
-		seen:     roster.Roster[id.Zid]{},
+		expanded: make(map[id.Zid]ctxDir),
 		maxCost:  maxCost,
 		maxCount: max(maxCount, minCount),
 		minCount: minCount,
@@ -177,7 +182,7 @@ func newContextQueue(
 
 	queue := make(ztlCtxQueue, 0, len(startList))
 	for _, m := range startList {
-		queue = append(queue, ztlCtxItem{cost: 1, meta: m})
+		queue = append(queue, ztlCtxItem{cost: 1, meta: m, dir: startDir})
 	}
 	heap.Init(&queue)
 	result.queue = queue
@@ -190,48 +195,29 @@ func (ct *contextTask) addPair(
 	value meta.Value,
 	curCost float64,
 	level uint,
-	dir int,
-	spec *ContextSpec,
+	dir ctxDir,
+	isDirected bool,
 ) {
 	if key == meta.KeyBack {
 		// "back" is subset of "backward"
 		return
 	}
-	newDir := 0
+	isRefSet := key == meta.KeyBackward || key == meta.KeyForward
+	edge := dirForward
+	if key == meta.KeyBackward || (!isRefSet && meta.Inverse(key) != "") {
+		edge = dirBackward
+	}
+	if dir&edge == 0 {
+		return
+	}
+	newDir := dir
+	if isDirected {
+		newDir = edge
+	}
 	newCost := curCost + contextCost(key)
-	if key == meta.KeyBackward {
-		if spec.isBackward && dir <= 0 {
-			if spec.isDirected {
-				newDir = -1
-			}
-			ct.addIDSet(ctx, newCost, level, newDir, value)
-		}
+	if isRefSet {
+		ct.addIDSet(ctx, newCost, level, newDir, value)
 		return
-	}
-	if key == meta.KeyForward {
-		if spec.isForward && dir >= 0 {
-			if spec.isDirected {
-				newDir = 1
-			}
-			ct.addIDSet(ctx, newCost, level, newDir, value)
-		}
-		return
-	}
-	if meta.Inverse(key) != "" {
-		// Backward reference
-		if !spec.isBackward || dir > 0 {
-			return
-		}
-		newDir = -1
-	} else {
-		// Forward reference
-		if !spec.isForward || dir < 0 {
-			return
-		}
-		newDir = 1
-	}
-	if !spec.isDirected {
-		newDir = 0
 	}
 	if t := meta.Type(key); t == meta.TypeID {
 		ct.addID(ctx, newCost, level, newDir, value)
@@ -266,7 +252,7 @@ func (ct *contextTask) addID(
 	ctx context.Context,
 	newCost float64,
 	level uint,
-	dir int,
+	dir ctxDir,
 	value meta.Value,
 ) {
 	if zid, errParse := id.Parse(string(value)); errParse == nil {
@@ -276,17 +262,24 @@ func (ct *contextTask) addID(
 	}
 }
 
-func (ct *contextTask) addMeta(m *meta.Meta, newCost float64, level uint, dir int) {
-	if m != nil && !ct.seen.Contains(m.Zid) {
-		heap.Push(&ct.queue, ztlCtxItem{cost: newCost, meta: m, level: level + 1, dir: int8(dir)})
+func (ct *contextTask) addMeta(m *meta.Meta, newCost float64, level uint, dir ctxDir) {
+	if m != nil && !ct.isExpanded(m.Zid, dir) {
+		heap.Push(&ct.queue, ztlCtxItem{cost: newCost, meta: m, level: level + 1, dir: dir})
 	}
+}
+
+// isExpanded reports whether the zettel was already expanded in all
+// directions of dir.
+func (ct *contextTask) isExpanded(zid id.Zid, dir ctxDir) bool {
+	dirs, found := ct.expanded[zid]
+	return found && dirs&dir == dir
 }
 
 func (ct *contextTask) addIDSet(
 	ctx context.Context,
 	newCost float64,
 	level uint,
-	dir int,
+	dir ctxDir,
 	value meta.Value,
 ) {
 	elems := value.AsSlice()
@@ -306,7 +299,7 @@ func (ct *contextTask) addTags(
 	tagSeq iter.Seq[string],
 	baseCost float64,
 	level uint,
-	dir int,
+	dir ctxDir,
 ) {
 	tags := slices.Collect(tagSeq)
 	var zidSet roster.Roster[id.Zid]
@@ -362,22 +355,23 @@ func tagCost(baseCost float64, numTags int) float64 {
 	return nTags*math.Log2(nTags+1) + baseCost - 1
 }
 
-func (ct *contextTask) next() (*meta.Meta, float64, uint, int) {
+// next returns the next zettel to expand. isNew is true, if the zettel was
+// not returned before and must be added to the result.
+func (ct *contextTask) next() (m *meta.Meta, cost float64, level uint, dir ctxDir, isNew bool) {
 	for len(ct.queue) > 0 {
 		item := heap.Pop(&ct.queue).(ztlCtxItem)
-		m := item.meta
-		zid := m.Zid
-		if ct.seen.Contains(zid) {
+		zid := item.meta.Zid
+		dirs, found := ct.expanded[zid]
+		if found && dirs&item.dir == item.dir {
 			continue
 		}
-		cost, level := item.cost, item.level
-		if ct.hasEnough(cost, level) {
+		if ct.hasEnough(item.cost, item.level) {
 			break
 		}
-		ct.seen.Insert(zid)
-		return m, cost, item.level, int(item.dir)
+		ct.expanded[zid] = dirs | item.dir
+		return item.meta, item.cost, item.level, item.dir, !found
 	}
-	return nil, -1, 0, 0
+	return nil, -1, 0, 0, false
 }
 
 func (ct *contextTask) hasEnough(cost float64, level uint) bool {
@@ -385,11 +379,11 @@ func (ct *contextTask) hasEnough(cost float64, level uint) bool {
 		// Always add direct descendants of the initial zettel
 		return false
 	}
-	cntSeen := ct.seen.Count()
-	if minCount := ct.minCount; 0 < minCount && minCount > cntSeen {
+	cntResult := len(ct.expanded)
+	if minCount := ct.minCount; 0 < minCount && minCount > cntResult {
 		return false
 	}
-	if maxCount := ct.maxCount; 0 < maxCount && maxCount <= cntSeen {
+	if maxCount := ct.maxCount; 0 < maxCount && maxCount <= cntResult {
 		return true
 	}
 	maxCost := ct.maxCost

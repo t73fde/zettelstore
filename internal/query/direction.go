@@ -44,3 +44,22 @@ func (ds directionSpec) print(pe *PrintEnv) {
 		pe.writeString(webapi.BackwardDirective)
 	}
 }
+
+// ctxDir is the set of edge directions that may be followed from a zettel.
+type ctxDir uint8
+
+const (
+	dirBackward ctxDir = 1 << iota
+	dirForward
+)
+
+// startDir returns the directions allowed for the start zettel.
+func (ds *directionSpec) startDir() (dir ctxDir) {
+	if ds.isBackward {
+		dir |= dirBackward
+	}
+	if ds.isForward {
+		dir |= dirForward
+	}
+	return dir
+}
