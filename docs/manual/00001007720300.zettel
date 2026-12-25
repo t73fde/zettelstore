@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230707204706
-modified: 20261225174054
+modified: 20261225175103
 
 A context directive calculates the __context__ of a list of zettel identifier.
 It starts with the keyword ''CONTEXT''.
@@ -43,7 +43,7 @@ The cost of a context zettel is calculated iteratively:
 * A zettel found as a single superordinate zettel or single subordinate zettel inherits the cost of the originating zettel, plus 1.2.
 * A zettel found as a single forward zettel or single backward zettel inherits the cost of the originating zettel, plus 4.0.
 * A zettel discovered via another type of link, without being part of a [[set of zettel identifiers|00001006032500]], inherits the cost of the originating zettel, plus 2.0.
-* A zettel that is part of a set of zettel identifiers, inherits the cost of the originating zettel, plus one of the four costs above, multiplied by a value that grows roughly in a linear-logarithmic fashion based on the size of the set.
+* A zettel that is part of a set of zettel identifiers, inherits the cost of the originating zettel, plus one of the costs above, multiplied by a value that grows roughly in a linear-logarithmic fashion based on the size of the set.
 * A zettel sharing the same tag inherits the cost of the originating zettel, plus a linear-logarithmic value based on the number of zettel sharing that tag.
   If a zettel shares more than one tag with the originating zettel, the lowest of these values is used, divided by 1.1 for every additional shared tag.
   This rule applies only if the ''FULL'' directive has been specified.

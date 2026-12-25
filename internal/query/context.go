@@ -210,15 +210,15 @@ func (ct *contextTask) addPair(
 	if isDirected {
 		newDir = edge
 	}
-	newCost := curCost + contextCost(key)
+	edgeCost := contextCost(key)
 	if isRefSet {
-		ct.addIDSet(ctx, newCost, level, newDir, value)
+		ct.addIDSet(ctx, curCost, edgeCost, level, newDir, value)
 		return
 	}
 	if t := meta.Type(key); t == meta.TypeID {
-		ct.addID(ctx, newCost, level, newDir, value)
+		ct.addID(ctx, curCost+edgeCost, level, newDir, value)
 	} else if t == meta.TypeIDSet {
-		ct.addIDSet(ctx, newCost, level, newDir, value)
+		ct.addIDSet(ctx, curCost, edgeCost, level, newDir, value)
 	}
 }
 
@@ -273,21 +273,23 @@ func (ct *contextTask) isExpanded(zid id.Zid, dir ctxDir) bool {
 
 func (ct *contextTask) addIDSet(
 	ctx context.Context,
-	newCost float64,
+	curCost, edgeCost float64,
 	level uint,
 	dir ctxDir,
 	value meta.Value,
 ) {
 	elems := value.AsSlice()
-	refCost := referenceCost(newCost, len(elems))
+	refCost := curCost + edgeCost*setRefCostFactor(len(elems))
 	for _, val := range elems {
 		ct.addID(ctx, refCost, level, dir, meta.Value(val))
 	}
 }
 
-func referenceCost(baseCost float64, numReferences int) float64 {
+// setRefCostFactor returns the factor by which the cost of a reference is
+// multiplied, if the reference is part of a set with numReferences elements.
+func setRefCostFactor(numReferences int) float64 {
 	nRefs := float64(numReferences)
-	return nRefs*math.Log2(nRefs+1) + baseCost - 1
+	return nRefs * math.Log2(nRefs+1)
 }
 
 func (ct *contextTask) addTags(

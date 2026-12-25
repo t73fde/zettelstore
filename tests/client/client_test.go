@@ -257,7 +257,7 @@ func TestGetZettelContext(t *testing.T) {
 		t.Error(err)
 		return
 	}
-	checkZidList(t, []id.Zid{ownerZid, allUserZid, writerZid}, rl)
+	checkZidList(t, []id.Zid{ownerZid, allUserZid /*, writerZid*/}, rl)
 
 	rl, err = c.QueryZettel(context.Background(), ownerZid.String()+" CONTEXT BACKWARD")
 	if err != nil {

@@ -6,6 +6,11 @@
      They are mutually dependent and must not be treated as separate components
      or as having a one-way dependency.
      (breaking)
+  *  Fix several deviations of the CONTEXT directive from the manual: cost of
+     zettel identifier sets, MAX limit for directly reachable zettel, direction
+     handling with DIRECTED, and tag discount with FULL. Context results may
+     change.
+     (minor: query)
 
 <a id="3_1"></a>
 <h2>Changes for Version 3.1.0 (2026-11-20)</h2>
