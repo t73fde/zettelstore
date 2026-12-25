@@ -303,14 +303,18 @@ func (ct *contextTask) addTags(
 
 	for zid := range zidSet.Values() {
 		minEdgeCost := math.MaxFloat64
-		costFactor := 1.1
+		first, discount := true, 1.0
 		for _, tag := range tags {
 			if tagZids := ct.tagZids[tag]; tagZids.Contains(zid) {
 				minEdgeCost = min(minEdgeCost, tagCost(tagZids.Count()))
-				costFactor /= 1.1
+				if first {
+					first = false
+				} else {
+					discount *= 0.9
+				}
 			}
 		}
-		ct.addMeta(ct.metaZid[zid], baseCost+minEdgeCost*costFactor, level, dir)
+		ct.addMeta(ct.metaZid[zid], baseCost+minEdgeCost*discount, level, dir)
 	}
 }
 
