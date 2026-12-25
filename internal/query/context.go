@@ -334,7 +334,7 @@ func (ct *contextTask) updateTagData(
 	q := Parse(meta.KeyTags + webapi.SearchOperatorHas + tag + " " + webapi.OrderDirective + " " + meta.KeyID)
 	ml, err := ct.port.SelectMeta(ctx, nil, q)
 	if err != nil {
-		logger.DebugContext(ctx, "Error in SelectMeta ignored", "error", err, "query", q)
+		logger.InfoContext(ctx, "Error in SelectMeta ignored", "error", err, "query", q)
 		ml = nil
 	}
 	var zids roster.Roster[id.Zid]
