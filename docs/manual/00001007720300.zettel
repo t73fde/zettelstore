@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230707204706
-modified: 20261208160803
+modified: 20261225173143
 
 A context directive calculates the __context__ of a list of zettel identifier.
 It starts with the keyword ''CONTEXT''.
@@ -16,10 +16,14 @@ These are:
 * ''FORWARD'': search for context only through forward links,
 * ''DIRECTED'': search for context only in the same direction as the one that led to the current zettel.
   If the zettel is one of the initial zettel, search in both directions.
+  If a zettel is reached in both directions, the search continues from it in both directions.
 * ''COST'': one or more space characters, and a non-negative integer: set the maximum __cost__ (default: 17),
 * ''MAX'': one or more space characters, and a non-negative integer: set the maximum number of context zettel (default: 200).
+  The initial zettel are counted too.
 * ''MIN'': one or more space characters, and a non-negative integer: set the minimum number of context zettel (default: 0).
   Takes precedence over ''COST'' and ''MAX''.
+  If the number of initial zettel is greater, this number is used as the minimum.
+  Therefore, all initial zettel are always part of the context, even if ''MAX'' specifies a lower value.
 
 If neither ''BACKWARD'' nor ''FORWARD'' is specified, the search for context zettel will follow both backward and forward links.
 
@@ -40,11 +44,12 @@ The cost of a context zettel is calculated iteratively:
 * A zettel discovered via another type of link, without being part of a [[set of zettel identifiers|00001006032500]], inherits the cost of the originating zettel, plus 2.0.
 * A zettel that is part of a set of zettel identifiers, inherits the cost of the originating zettel, plus one of the four costs above, multiplied by a value that grows roughly in a linear-logarithmic fashion based on the size of the set.
 * A zettel sharing the same tag inherits the cost of the originating zettel, plus a linear-logarithmic value based on the number of zettel sharing that tag.
-  If a zettel shares more than one tag with the originating zettel, a 90% discount is applied per additional tag.
+  If a zettel shares more than one tag with the originating zettel, the lowest of these values is used, divided by 1.1 for every additional shared tag.
   This rule applies only if the ''FULL'' directive has been specified.
 
 The maximum cost is only checked for all zettel that are not directly reachable from the initial, specified list of zettel.
 This ensures that initial zettel that have only a highly used tag, will also produce some context zettel.
+In contrast, the maximum number of context zettel is checked for all zettel, except for the initial zettel.
 
 Despite its possibly complicated structure, this algorithm ensures in practice that the zettel context is a list of zettel, where the first elements are ""near"" to the specified zettel and the last elements are more ""distant"" to the specified zettel.
 It also penalizes zettel that acts as a ""hub"" to other zettel, to make it more likely that only relevant zettel appear on the context list.

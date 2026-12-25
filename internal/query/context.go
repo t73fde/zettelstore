@@ -72,8 +72,9 @@ func (spec *ContextSpec) Execute(
 	}
 	startDir := spec.startDir()
 	isDirected := spec.isDirected
-	tasks := newContextQueue(startList, startDir, maxCost, maxCount, spec.minCount, port)
-	result := make([]*meta.Meta, 0, max(spec.minCount, 16))
+	minCount := max(spec.minCount, len(startList))
+	tasks := newContextQueue(startList, startDir, maxCost, maxCount, minCount, port)
+	result := make([]*meta.Meta, 0, max(minCount, 16))
 	for {
 		m, cost, level, dir, isNew := tasks.next()
 		if m == nil {
@@ -373,16 +374,16 @@ func (ct *contextTask) next() (m *meta.Meta, cost float64, level uint, dir ctxDi
 }
 
 func (ct *contextTask) hasEnough(cost float64, level uint) bool {
-	if level <= 1 {
-		// Always add direct descendants of the initial zettel
-		return false
-	}
 	cntResult := len(ct.expanded)
 	if minCount := ct.minCount; 0 < minCount && minCount > cntResult {
 		return false
 	}
 	if maxCount := ct.maxCount; 0 < maxCount && maxCount <= cntResult {
 		return true
+	}
+	if level <= 1 {
+		// Cost limit does not apply to start zettel and their direct neighbours.
+		return false
 	}
 	maxCost := ct.maxCost
 	return maxCost == 0.0 || maxCost <= cost
