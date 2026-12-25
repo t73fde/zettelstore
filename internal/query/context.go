@@ -254,10 +254,12 @@ func (ct *contextTask) addID(
 	dir ctxDir,
 	value meta.Value,
 ) {
-	if zid, errParse := id.Parse(string(value)); errParse == nil {
-		if m := ct.port.FindMeta(ctx, zid); m != nil {
-			ct.addMeta(m, newCost, level, dir)
-		}
+	zid, err := id.Parse(string(value))
+	if err != nil || ct.isExpanded(zid, dir) {
+		return
+	}
+	if m := ct.port.FindMeta(ctx, zid); m != nil {
+		ct.addMeta(m, newCost, level, dir)
 	}
 }
 
