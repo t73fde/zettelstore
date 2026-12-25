@@ -309,18 +309,15 @@ func (ct *contextTask) addTags(
 	}
 
 	for zid := range zidSet.Values() {
-		minCost := math.MaxFloat64
+		minEdgeCost := math.MaxFloat64
 		costFactor := 1.1
 		for _, tag := range tags {
 			if tagZids := ct.tagZids[tag]; tagZids.Contains(zid) {
-				cost := tagCost(baseCost, tagZids.Count())
-				if cost < minCost {
-					minCost = cost
-				}
+				minEdgeCost = min(minEdgeCost, tagCost(tagZids.Count()))
 				costFactor /= 1.1
 			}
 		}
-		ct.addMeta(ct.metaZid[zid], minCost*costFactor, level, dir)
+		ct.addMeta(ct.metaZid[zid], baseCost+minEdgeCost*costFactor, level, dir)
 	}
 }
 
@@ -350,9 +347,10 @@ func (ct *contextTask) updateTagData(
 	return zids
 }
 
-func tagCost(baseCost float64, numTags int) float64 {
+// tagCost returns the additional cost of following a tag that is shared by numTags zettel.
+func tagCost(numTags int) float64 {
 	nTags := float64(numTags)
-	return nTags*math.Log2(nTags+1) + baseCost - 1
+	return nTags*math.Log2(nTags+1) - 1
 }
 
 // next returns the next zettel to expand. isNew is true, if the zettel was
