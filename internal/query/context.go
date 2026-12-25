@@ -70,10 +70,9 @@ func (spec *ContextSpec) Execute(
 	if maxCount <= 0 {
 		maxCount = 200
 	}
-	startDir := spec.startDir()
 	isDirected := spec.isDirected
 	minCount := max(spec.minCount, len(startList))
-	tasks := newContextQueue(startList, startDir, maxCost, maxCount, minCount, port)
+	tasks := newContextQueue(startList, spec.startDir(), maxCost, maxCount, minCount, port)
 	result := make([]*meta.Meta, 0, max(minCount, 16))
 	for {
 		m, cost, level, dir, isNew := tasks.next()
@@ -91,11 +90,7 @@ func (spec *ContextSpec) Execute(
 			tasks.addPair(ctx, key, val, cost, level, dir, isDirected)
 		}
 		if spec.full {
-			tagDir := dir
-			if isDirected {
-				tagDir = dirForward & startDir
-			}
-			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, tagDir)
+			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, dir)
 		}
 	}
 	return result

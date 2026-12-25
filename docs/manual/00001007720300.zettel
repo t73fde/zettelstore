@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230707204706
-modified: 20261225173143
+modified: 20261225174054
 
 A context directive calculates the __context__ of a list of zettel identifier.
 It starts with the keyword ''CONTEXT''.
@@ -17,6 +17,7 @@ These are:
 * ''DIRECTED'': search for context only in the same direction as the one that led to the current zettel.
   If the zettel is one of the initial zettel, search in both directions.
   If a zettel is reached in both directions, the search continues from it in both directions.
+  A zettel found via a shared tag (see ''FULL'') continues the search in the direction of the originating zettel.
 * ''COST'': one or more space characters, and a non-negative integer: set the maximum __cost__ (default: 17),
 * ''MAX'': one or more space characters, and a non-negative integer: set the maximum number of context zettel (default: 200).
   The initial zettel are counted too.
