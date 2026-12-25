@@ -38,6 +38,11 @@ type ContextSpec struct {
 	full     bool
 }
 
+const (
+	defaultCost  = 17
+	defaultCount = 200
+)
+
 // ContextPort is the collection of box methods needed by this directive.
 type ContextPort interface {
 	FindMeta(context.Context, id.Zid) *meta.Meta
@@ -67,11 +72,11 @@ func (spec *ContextSpec) Execute(
 ) ([]*meta.Meta, error) {
 	maxCost := float64(spec.maxCost)
 	if maxCost <= 0 {
-		maxCost = 17
+		maxCost = defaultCost
 	}
 	maxCount := spec.maxCount
 	if maxCount <= 0 {
-		maxCount = 200
+		maxCount = defaultCount
 	}
 	isDirected := spec.isDirected
 	minCount := max(spec.minCount, len(startList))
