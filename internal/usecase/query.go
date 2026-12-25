@@ -63,11 +63,11 @@ func (uc *Query) Run(ctx context.Context, q *query.Query) ([]*meta.Meta, error) 
 		return nil, nil
 	}
 	metaList := uc.getMetaZid(ctx, zids)
-	metaList = uc.processDirectives(ctx, metaList, q.GetDirectives())
-	if len(metaList) > 0 {
+	metaList, err := uc.processDirectives(ctx, metaList, q.GetDirectives())
+	if err == nil && len(metaList) > 0 {
 		return uc.port.SelectMeta(ctx, metaList, q)
 	}
-	return nil, nil
+	return nil, err
 }
 
 func (uc *Query) getMetaZid(ctx context.Context, zids []id.Zid) []*meta.Meta {
@@ -84,58 +84,46 @@ func (uc *Query) processDirectives(
 	ctx context.Context,
 	metaList []*meta.Meta,
 	directives []query.Directive,
-) []*meta.Meta {
+) ([]*meta.Meta, error) {
 	if len(directives) == 0 {
-		return metaList
+		return metaList, nil
 	}
+	var err error
 	for _, dir := range directives {
-		if len(metaList) == 0 {
-			return nil
+		if len(metaList) == 0 || err != nil {
+			return nil, err
 		}
 		switch ds := dir.(type) {
 		case *query.ContextSpec:
-			metaList = uc.processContextDirective(ctx, ds, metaList)
+			metaList, err = ds.Execute(ctx, metaList, uc.port)
 		case *query.ThreadSpec:
-			metaList = uc.processThreadDirective(ctx, ds, metaList)
+			metaList, err = ds.Execute(ctx, metaList, uc.port)
 		case *query.IdentSpec:
 			// Nothing to do.
 		case *query.ItemsSpec:
-			metaList = uc.processItemsDirective(ctx, ds, metaList)
+			metaList, err = uc.processItemsDirective(ctx, ds, metaList)
 		case *query.UnlinkedSpec:
-			metaList = uc.processUnlinkedDirective(ctx, ds, metaList)
+			metaList, err = uc.processUnlinkedDirective(ctx, ds, metaList)
 		default:
 			// Assume IDENT directive, it will not hurt
 		}
 	}
-	if len(metaList) == 0 {
-		return nil
+	if len(metaList) == 0 || err != nil {
+		return nil, err
 	}
-	return metaList
-}
-
-func (uc *Query) processContextDirective(
-	ctx context.Context,
-	spec *query.ContextSpec,
-	metaList []*meta.Meta,
-) []*meta.Meta {
-	return spec.Execute(ctx, metaList, uc.port)
-}
-
-func (uc *Query) processThreadDirective(
-	ctx context.Context,
-	spec *query.ThreadSpec,
-	metaList []*meta.Meta,
-) []*meta.Meta {
-	return spec.Execute(ctx, metaList, uc.port)
+	return metaList, nil
 }
 
 func (uc *Query) processItemsDirective(
 	ctx context.Context,
 	_ *query.ItemsSpec,
 	metaList []*meta.Meta,
-) []*meta.Meta {
+) ([]*meta.Meta, error) {
 	result := make([]*meta.Meta, 0, len(metaList))
 	for _, m := range metaList {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		zn, err := uc.ucEvaluate.Run(
 			ctx, m.Zid, string(m.GetDefault(meta.KeySyntax, meta.DefaultSyntax)))
 		if err != nil {
@@ -156,17 +144,17 @@ func (uc *Query) processItemsDirective(
 			}
 		}
 	}
-	return result
+	return result, nil
 }
 
 func (uc *Query) processUnlinkedDirective(
 	ctx context.Context,
 	spec *query.UnlinkedSpec,
 	metaList []*meta.Meta,
-) []*meta.Meta {
+) ([]*meta.Meta, error) {
 	phraseWords := spec.GetPhraseWords(metaList)
 	if len(phraseWords) == 0 {
-		return metaList
+		return metaList, nil
 	}
 	var sb strings.Builder
 	for i, word := range phraseWords {
@@ -179,11 +167,14 @@ func (uc *Query) processUnlinkedDirective(
 	q := query.Parse(sb.String())
 	candidates, err := uc.port.SelectMeta(ctx, nil, q)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 
 	ignoreZids := make(map[id.Zid]struct{}, len(metaList)*4) // Assumption: there are four zids per zettel
 	for _, m := range metaList {
+		if err = ctx.Err(); err != nil {
+			return nil, err
+		}
 		ignoreZids[m.Zid] = struct{}{}
 		for key, val := range m.RestAny() {
 			switch meta.Type(key) {
@@ -201,7 +192,7 @@ func (uc *Query) processUnlinkedDirective(
 		}
 	}
 	candidates = filterByZid(candidates, ignoreZids)
-	return uc.filterCandidates(ctx, candidates, phraseWords)
+	return uc.filterCandidates(ctx, candidates, phraseWords), nil
 }
 
 func filterByZid(candidates []*meta.Meta, ignoreZids map[id.Zid]struct{}) []*meta.Meta {

@@ -61,7 +61,7 @@ func (spec *ContextSpec) Execute(
 	ctx context.Context,
 	startList []*meta.Meta,
 	port ContextPort,
-) []*meta.Meta {
+) ([]*meta.Meta, error) {
 	maxCost := float64(spec.maxCost)
 	if maxCost <= 0 {
 		maxCost = 17
@@ -75,6 +75,9 @@ func (spec *ContextSpec) Execute(
 	tasks := newContextQueue(startList, spec.startDir(), maxCost, maxCount, minCount, port)
 	result := make([]*meta.Meta, 0, max(minCount, 16))
 	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		m, cost, level, dir, isNew := tasks.next()
 		if m == nil {
 			break
@@ -93,7 +96,7 @@ func (spec *ContextSpec) Execute(
 			tasks.addTags(ctx, m.GetFields(meta.KeyTags), cost, level, dir)
 		}
 	}
-	return result
+	return result, nil
 }
 
 type ztlCtxItem struct {

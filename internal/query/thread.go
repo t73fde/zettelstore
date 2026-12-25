@@ -57,10 +57,13 @@ func (spec *ThreadSpec) Execute(
 	ctx context.Context,
 	startList []*meta.Meta,
 	port ThreadPort,
-) []*meta.Meta {
+) ([]*meta.Meta, error) {
 	tasks := newThreadQueue(startList, spec.maxCount, port)
 	result := make([]*meta.Meta, 0, 16)
 	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		m, level, dir := tasks.next()
 		if m == nil {
 			break
@@ -71,7 +74,7 @@ func (spec *ThreadSpec) Execute(
 			tasks.addPair(ctx, key, val, level, dir, spec)
 		}
 	}
-	return result
+	return result, nil
 }
 
 type ztlThreadItem struct {
