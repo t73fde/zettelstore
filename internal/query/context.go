@@ -14,6 +14,7 @@
 package query
 
 import (
+	"cmp"
 	"container/heap"
 	"context"
 	"iter"
@@ -110,35 +111,18 @@ type ztlCtxItem struct {
 type ztlCtxQueue []ztlCtxItem
 
 func (q ztlCtxQueue) Len() int { return len(q) }
+
+// Less orders the queue: first all start zettel (level 0), then all direct
+// neighbours (level 1), then all others. Within each group, items are ordered
+// by cost, then by zettel identifier.
 func (q ztlCtxQueue) Less(i, j int) bool {
-	levelI, levelJ := q[i].level, q[j].level
-	if levelI == 0 {
-		if levelJ == 0 {
-			return q[i].meta.Zid < q[j].meta.Zid
-		}
-		return true
+	if c := cmp.Compare(min(q[i].level, 2), min(q[j].level, 2)); c != 0 {
+		return c < 0
 	}
-	if levelI == 1 {
-		if levelJ == 0 {
-			return false
-		}
-		if levelJ == 1 {
-			costI, costJ := q[i].cost, q[j].cost
-			if costI == costJ {
-				return q[i].meta.Zid < q[j].meta.Zid
-			}
-			return costI < costJ
-		}
-		return true
+	if c := cmp.Compare(q[i].cost, q[j].cost); c != 0 {
+		return c < 0
 	}
-	if levelJ == 0 || levelJ == 1 {
-		return false
-	}
-	costI, costJ := q[i].cost, q[j].cost
-	if costI == costJ {
-		return q[i].meta.Zid < q[j].meta.Zid
-	}
-	return costI < costJ
+	return q[i].meta.Zid < q[j].meta.Zid
 }
 func (q ztlCtxQueue) Swap(i, j int) { q[i], q[j] = q[j], q[i] }
 func (q *ztlCtxQueue) Push(x any)   { *q = append(*q, x.(ztlCtxItem)) }
