@@ -6,6 +6,11 @@
      They are mutually dependent and must not be treated as separate components
      or as having a one-way dependency.
      (breaking)
+  *  If <code>PICK</code>, <code>OFFSET</code>, <code>LIMIT</code>,
+     <code>COST</code>, <code>MAX</code>, or <code>MIN</code> is specified more
+     than once in a query, the last value takes effect. A value of 0 restores
+     the default.
+     (breaking: query)
   *  Fix several deviations of the CONTEXT directive from the manual: cost of
      zettel identifier sets, MAX limit for directly reachable zettel, direction
      handling with DIRECTED, and tag discount with FULL. Context results may

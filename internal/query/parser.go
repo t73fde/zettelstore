@@ -172,10 +172,8 @@ func (ps *parserState) parse(q *Query) {
 			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.PickDirective) {
-			if ps.parsePick(q) {
-				continue
-			}
+		if ps.parseIntDirective(webapi.PickDirective, &q.pick) {
+			continue
 		}
 		inp.SetPos(pos)
 		if ps.acceptKwArgs(webapi.OrderDirective) {
@@ -184,16 +182,12 @@ func (ps *parserState) parse(q *Query) {
 			}
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.OffsetDirective) {
-			if ps.parseOffset(q) {
-				continue
-			}
+		if ps.parseIntDirective(webapi.OffsetDirective, &q.offset) {
+			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.LimitDirective) {
-			if ps.parseLimit(q) {
-				continue
-			}
+		if ps.parseIntDirective(webapi.LimitDirective, &q.limit) {
+			continue
 		}
 		inp.SetPos(pos)
 		if ps.isActionSep() {
@@ -222,54 +216,23 @@ func (ps *parserState) parseContext(q *Query) {
 			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.CostDirective) {
-			if ps.parseCost(spec) {
-				continue
-			}
+		if ps.parseIntDirective(webapi.CostDirective, &spec.maxCost) {
+			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.MaxDirective) {
-			if num, ok := ps.scanPosInt(); ok {
-				if spec.maxCount == 0 || spec.maxCount >= num {
-					spec.maxCount = num
-				}
-				continue
-			}
+		if ps.parseIntDirective(webapi.MaxDirective, &spec.maxCount) {
+			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.MinDirective) {
-			if ps.parseMinCount(spec) {
-				continue
-			}
+		if ps.parseIntDirective(webapi.MinDirective, &spec.minCount) {
+			continue
 		}
-
 		inp.SetPos(pos)
 		break
 	}
 	spec.directionSpec.cleanupAfterParse()
 
 	q.directives = append(q.directives, spec)
-}
-func (ps *parserState) parseCost(spec *ContextSpec) bool {
-	num, ok := ps.scanPosInt()
-	if !ok {
-		return false
-	}
-	if spec.maxCost == 0 || spec.maxCost >= num {
-		spec.maxCost = num
-	}
-	return true
-}
-
-func (ps *parserState) parseMinCount(spec *ContextSpec) bool {
-	num, ok := ps.scanPosInt()
-	if !ok {
-		return false
-	}
-	if spec.minCount == 0 || spec.minCount <= num {
-		spec.minCount = num
-	}
-	return true
 }
 
 func (ps *parserState) parseThread(q *Query, isFolge, isSequel bool) {
@@ -285,13 +248,8 @@ func (ps *parserState) parseThread(q *Query, isFolge, isSequel bool) {
 			continue
 		}
 		inp.SetPos(pos)
-		if ps.acceptKwArgs(webapi.MaxDirective) {
-			if num, ok := ps.scanPosInt(); ok {
-				if spec.maxCount == 0 || spec.maxCount >= num {
-					spec.maxCount = num
-				}
-				continue
-			}
+		if ps.parseIntDirective(webapi.MaxDirective, &spec.maxCount) {
+			continue
 		}
 		inp.SetPos(pos)
 
@@ -300,6 +258,18 @@ func (ps *parserState) parseThread(q *Query, isFolge, isSequel bool) {
 	spec.directionSpec.cleanupAfterParse()
 
 	q.directives = append(q.directives, spec)
+}
+
+func (ps *parserState) parseIntDirective(s string, val *int) bool {
+	if ps.acceptKwArgs(s) {
+		if num, ok := ps.scanPosInt(); ok {
+			if num >= 0 {
+				*val = num
+			}
+			return true
+		}
+	}
+	return false
 }
 
 func (ps *parserState) parseDirection(ds *directionSpec) bool {
@@ -346,17 +316,6 @@ func (ps *parserState) parseUnlinked(q *Query) *Query {
 	return q
 }
 
-func (ps *parserState) parsePick(q *Query) bool {
-	num, ok := ps.scanPosInt()
-	if !ok {
-		return false
-	}
-	if num > 0 && (q.pick == 0 || num < q.pick) {
-		q.pick = num
-	}
-	return true
-}
-
 func (ps *parserState) parseOrder(q *Query) bool {
 	reverse := false
 	if ps.acceptKwArgs(webapi.ReverseDirective) {
@@ -374,28 +333,6 @@ func (ps *parserState) parseOrder(q *Query) bool {
 		return true
 	}
 	return false
-}
-
-func (ps *parserState) parseOffset(q *Query) bool {
-	num, ok := ps.scanPosInt()
-	if !ok {
-		return false
-	}
-	if q.offset <= num {
-		q.offset = num
-	}
-	return true
-}
-
-func (ps *parserState) parseLimit(q *Query) bool {
-	num, ok := ps.scanPosInt()
-	if !ok {
-		return false
-	}
-	if num > 0 && (q.limit == 0 || num < q.limit) {
-		q.limit = num
-	}
-	return true
 }
 
 func (ps *parserState) parseActions(q *Query) {

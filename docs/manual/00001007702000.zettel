@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20220805150154
-modified: 20261221160717
+modified: 20261226222527
 
 A search term allows you to specify one search restriction.
 The result [[search expression|00001007700000]], which contains more than one search term, will be the application of all restrictions.
@@ -36,13 +36,13 @@ A search term can be one of the following (the first three terms are collectivel
   Any search expression will be in a [[disjunctive normal form|https://en.wikipedia.org/wiki/Disjunctive_normal_form]].
 
   It has no effect on the following search terms initiated with a special uppercase word.
-* The string ''PICK'', followed by a non-empty sequence of spaces and a number greater zero (called ""N"").
+* The string ''PICK'', followed by a non-empty sequence of spaces and a non-negative number (called ""N"").
 
   This will pick randomly N elements of the result list, preserving the order of that list.
-  A zero value of N will produce the same result as if nothing was specified.
-  If specified multiple times, the lower value takes precedence.
+  A value of 0 restores the default, i.e. no random selection.
+  If specified multiple times, the last value takes effect.
 
-  Example: ''PICK 5 PICK 3'' will be interpreted as ''PICK 3''.
+  Example: ''PICK 3 PICK 5'' will be interpreted as ''PICK 5''.
 * The string ''ORDER'', followed by a non-empty sequence of spaces and the name of a metadata key, will specify an ordering of the result list.
   If you include the string ''REVERSE'' after ''ORDER'' but before the metadata key, the ordering will be reversed.
 
@@ -66,17 +66,20 @@ A search term can be one of the following (the first three terms are collectivel
 * The string ''OFFSET'', followed by a non-empty sequence of spaces and a non-negative number (called ""N"").
 
   This will ignore the first N elements of the result list, based on the specified sort order.
-  A zero value of N will produce the same result as if nothing was specified.
-  If specified multiple times, the higher value takes precedence.
+  A value of 0 restores the default, i.e. no elements are skipped.
+  If specified multiple times, the last value takes effect.
 
-  Example: ''OFFSET 4 OFFSET 8'' will be interpreted as ''OFFSET 8''.
+  Example: ''OFFSET 8 OFFSET 4'' will be interpreted as ''OFFSET 4''.
 * The string ''LIMIT'', followed by a non-empty sequence of spaces and a non-negative number (called ""N"").
 
   This will limit the result list to the first N elements, based on the specified sort order.
-  A zero value of N will produce the same result as if nothing was specified.
-  If specified multiple times, the lower value takes precedence.
+  A value of 0 restores the default, i.e. the result list is not limited.
+  If specified multiple times, the last value takes effect.
 
-  Example: ''LIMIT 4 LIMIT 8'' will be interpreted as ''LIMIT 4''.
+  Example: ''LIMIT 4 LIMIT 8'' will be interpreted as ''LIMIT 8''.
+
+  Note for client developers: ''LIMIT'' 0 does not produce an empty result.
+  If your program computes a limit and gets 0, do not send the query at all.
 
 You may have noted that the specifications of first two items overlap somehow.
 This is resolved by the following rule:

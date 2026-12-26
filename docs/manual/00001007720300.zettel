@@ -4,7 +4,7 @@ role: manual
 tags: #manual #search #zettelstore
 syntax: zmk
 created: 20230707204706
-modified: 20261225194945
+modified: 20261226222724
 
 A context directive calculates the __context__ of a list of zettel identifier.
 It starts with the keyword ''CONTEXT''.
@@ -33,6 +33,11 @@ Internally, ''DIRECTED'' is just a shorthand for specifying both ''BACKWARD'' an
 
 If any of the three direction specifiers ''BACKWARD'', ''FORWARD'', and ''DIRECTED'' is specified more than once, parsing of the context directive is stopped.
 All following text is then interpreted either as other directives or as a search term.
+
+For ''COST'', ''MAX'', and ''MIN'', a value of 0 restores the default.
+If one of them is specified more than once, the last value takes effect.
+
+Example: ''CONTEXT COST 10 COST 30'' is interpreted as ''CONTEXT COST 30''.
 
 The cost of a context zettel is calculated iteratively:
 * Each of the specified zettel has a cost of 1.0.
