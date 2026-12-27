@@ -30,5 +30,9 @@ func (a *WebAPI) writeObject(w http.ResponseWriter, zid id.Zid, obj sx.Object) e
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return nil
 	}
-	return writeBuffer(w, &buf, content.SXPFUTF8)
+	return a.writeBuffer(w, &buf, content.SXPFUTF8)
+}
+
+func (a *WebAPI) writeBuffer(w http.ResponseWriter, buf *bytes.Buffer, contentType string) error {
+	return a.hc.WriteData(w, buf.Bytes(), contentType)
 }

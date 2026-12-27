@@ -75,6 +75,8 @@ type WebUI struct {
 	zettelBinding   *sxeval.Binding
 	dag             graph.Digraph[id.Zid]
 	genHTML         *sxhtml.Generator
+
+	hc adapter.HeaderConfig
 }
 
 // webuiBox contains all box methods that are needed for WebUI operation.
@@ -91,10 +93,10 @@ type webuiBox interface {
 func New(logger *slog.Logger, ab server.AuthBuilder, authz auth.AuthzManager, rtConfig config.Config, token auth.TokenManager,
 	mgr box.Manager, pol auth.Policy, evalZettel *usecase.Evaluate) *WebUI {
 	loginoutBase := ab.NewURLBuilder('i')
-
+	debug := kernel.Main.GetConfig(kernel.CoreService, kernel.CoreDebug).(bool)
 	wui := &WebUI{
 		logger:   logger,
-		debug:    kernel.Main.GetConfig(kernel.CoreService, kernel.CoreDebug).(bool),
+		debug:    debug,
 		ab:       ab,
 		rtConfig: rtConfig,
 		authz:    authz,
@@ -122,6 +124,11 @@ func New(logger *slog.Logger, ab server.AuthBuilder, authz auth.AuthzManager, rt
 		sxMaxNesting:  min(max(kernel.Main.GetConfig(kernel.ConfigService, kernel.ConfigSxMaxNesting).(int), 0), math.MaxInt),
 		zettelBinding: nil,
 		genHTML:       sxhtml.NewGenerator().SetNewline(),
+
+		hc: adapter.HeaderConfig{
+			ImageSources: []string{"*"},
+			AllowFraming: debug,
+		},
 	}
 	wui.rootBinding = wui.createRootBinding()
 	wui.observe(box.UpdateInfo{Box: mgr, Reason: box.OnReload, Zid: id.Invalid})
@@ -210,13 +217,14 @@ func (wui *WebUI) setToken(w http.ResponseWriter, token []byte) {
 }
 
 func (wui *WebUI) prepareAndWriteHeader(w http.ResponseWriter, statusCode int) {
-	h := adapter.PrepareHeader(w, "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", "default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'")
-	h.Set("Permissions-Policy", "payment=(), interest-cohort=()")
-	h.Set("Referrer-Policy", "same-origin")
-	h.Set("X-Content-Type-Options", "nosniff")
-	if !wui.debug {
-		h.Set("X-Frame-Options", "sameorigin")
-	}
+	wui.hc.PrepareHeader(w, "text/html; charset=utf-8", statusCode)
+	// h := adapter.PrepareHeader(w, "text/html; charset=utf-8")
+	// h.Set("Content-Security-Policy", "default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'")
+	// h.Set("Permissions-Policy", "payment=(), interest-cohort=()")
+	// h.Set("Referrer-Policy", "same-origin")
+	// h.Set("X-Content-Type-Options", "nosniff")
+	// if !wui.debug {
+	// 	h.Set("X-Frame-Options", "sameorigin")
+	// }
 	w.WriteHeader(statusCode)
 }
