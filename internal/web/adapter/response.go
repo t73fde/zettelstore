@@ -16,6 +16,7 @@ package adapter
 import (
 	"errors"
 	"fmt"
+	"mime"
 	"net/http"
 	"strings"
 
@@ -25,25 +26,92 @@ import (
 	"zettelstore.de/z/internal/usecase"
 )
 
+// HeaderConfig controls the HTTP headers of a response. The zero value is a
+// strict default. It must not be modified while it is in use.
+type HeaderConfig struct {
+	ImageSources []string // additional img-src sources for HTML, e.g. "*"
+	AllowFraming bool     // do not restrict framing, e.g. for debugging
+}
+
 // WriteData emits the given data to the response writer.
-func WriteData(w http.ResponseWriter, data []byte, contentType string) error {
+func (hc *HeaderConfig) WriteData(w http.ResponseWriter, data []byte, contentType string) error {
 	if len(data) == 0 {
+		hc.PrepareHeader(w, "", http.StatusNoContent)
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}
-	PrepareHeader(w, contentType)
+	hc.PrepareHeader(w, contentType, http.StatusOK)
 	w.WriteHeader(http.StatusOK)
 	_, err := w.Write(data)
 	return err
 }
 
-// PrepareHeader sets the HTTP header to defined values.
-func PrepareHeader(w http.ResponseWriter, contentType string) http.Header {
+// PrepareHeader sets the HTTP header to defined values. It must be called
+// before the status code is written.
+func (hc *HeaderConfig) PrepareHeader(w http.ResponseWriter, contentType string, statusCode int) http.Header {
 	h := w.Header()
 	if contentType != "" {
 		h.Set(webapi.HeaderContentType, contentType)
 	}
+	hc.setSecurityHeaders(h, statusCode)
 	return h
+}
+
+func (hc *HeaderConfig) setSecurityHeaders(h http.Header, statusCode int) {
+	// Responses without content. In case of 304, headers would update the
+	// cached response, possibly with a wrong policy.
+	if statusCode < http.StatusOK ||
+		statusCode == http.StatusNoContent ||
+		statusCode == http.StatusNotModified {
+		return
+	}
+
+	h.Set("Referrer-Policy", "same-origin")
+	h.Set("X-Content-Type-Options", "nosniff")
+
+	// On error, mediaType is empty or the valid type without parameters.
+	mediaType, _, _ := mime.ParseMediaType(h.Get(webapi.HeaderContentType))
+	if mediaType == "text/html" || mediaType == "application/xhtml+xml" {
+		h.Set("Permissions-Policy", "payment=()")
+	}
+
+	csp := hc.directives(mediaType)
+	if !hc.AllowFraming {
+		h.Set("X-Frame-Options", "sameorigin")
+		csp = append(csp, "frame-ancestors 'self'")
+	}
+	if len(csp) > 0 {
+		h.Set("Content-Security-Policy", strings.Join(csp, "; "))
+	}
+}
+
+// directives returns the CSP directives specific for the media type.
+func (hc *HeaderConfig) directives(mediaType string) []string {
+	switch mediaType {
+	case "text/html", "application/xhtml+xml":
+		imgSrc := append([]string{"img-src 'self' data:"}, hc.ImageSources...)
+		return []string{
+			"default-src 'self'",
+			strings.Join(imgSrc, " "),
+			"style-src 'self' 'unsafe-inline'",
+			// Change to 'self' if PDFs are embedded via <object>/<embed>.
+			"object-src 'none'",
+			"base-uri 'self'",
+			"form-action 'self'",
+		}
+	case "image/svg+xml":
+		return []string{"default-src 'none'", "style-src 'unsafe-inline'", "img-src data:", "sandbox"}
+	case "text/javascript", "application/javascript":
+		// Only relevant if the script is run as a worker.
+		return []string{"default-src 'none'", "script-src 'self'", "connect-src 'self'"}
+	case "application/pdf", "text/plain":
+		// No content specific directives needed.
+		return nil
+	}
+	if strings.HasPrefix(mediaType, "audio/") || strings.HasPrefix(mediaType, "video/") {
+		return []string{"default-src 'none'", "media-src 'self'"}
+	}
+	return []string{"default-src 'none'"}
 }
 
 // ErrBadRequest is returned if the caller made an invalid HTTP request.

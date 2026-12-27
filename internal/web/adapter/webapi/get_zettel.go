@@ -106,7 +106,7 @@ func (a *WebAPI) writePlainData(ctx context.Context, w http.ResponseWriter, zid 
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
-	if err = writeBuffer(w, &buf, contentType); err != nil {
+	if err = a.writeBuffer(w, &buf, contentType); err != nil {
 		a.logger.Error("write plain data", "err", err, "zid", zid)
 	}
 }
@@ -177,7 +177,7 @@ func (a *WebAPI) writeEncodedZettelPart(
 		return
 	}
 
-	if err = writeBuffer(w, &buf, content.MIMEFromEncoding(enc)); err != nil {
+	if err = a.writeBuffer(w, &buf, content.MIMEFromEncoding(enc)); err != nil {
 		a.logger.Error("Write encoded zettel", "err", err, "zid", zn.Zid)
 	}
 }

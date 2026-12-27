@@ -15,7 +15,6 @@
 package webapi
 
 import (
-	"bytes"
 	"context"
 	"log/slog"
 	"net/http"
@@ -41,11 +40,20 @@ type WebAPI struct {
 	policy   auth.Policy
 
 	tokenLifetime time.Duration
+
+	hc adapter.HeaderConfig
 }
 
 // New creates a new API object.
-func New(logger *slog.Logger, b server.Builder, authz auth.AuthzManager, token auth.TokenManager,
-	rtConfig config.Config, pol auth.Policy) *WebAPI {
+func New(
+	logger *slog.Logger,
+	b server.Builder,
+	authz auth.AuthzManager,
+	token auth.TokenManager,
+	rtConfig config.Config,
+	pol auth.Policy,
+) *WebAPI {
+	debug := kernel.Main.GetConfig(kernel.CoreService, kernel.CoreDebug).(bool)
 	a := &WebAPI{
 		logger:   logger,
 		b:        b,
@@ -55,6 +63,11 @@ func New(logger *slog.Logger, b server.Builder, authz auth.AuthzManager, token a
 		policy:   pol,
 
 		tokenLifetime: kernel.Main.GetConfig(kernel.WebService, kernel.WebTokenLifetimeAPI).(time.Duration),
+
+		hc: adapter.HeaderConfig{
+			ImageSources: []string{"*"},
+			AllowFraming: debug,
+		},
 	}
 	return a
 }
@@ -79,10 +92,6 @@ func (a *WebAPI) reportUsecaseError(w http.ResponseWriter, err error) {
 	}
 	// TODO: must call PrepareHeader somehow
 	http.Error(w, text, code)
-}
-
-func writeBuffer(w http.ResponseWriter, buf *bytes.Buffer, contentType string) error {
-	return adapter.WriteData(w, buf.Bytes(), contentType)
 }
 
 func (a *WebAPI) getRights(ctx context.Context, m *meta.Meta) (result webapi.ZettelRights) {

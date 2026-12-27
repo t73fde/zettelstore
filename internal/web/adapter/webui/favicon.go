@@ -18,8 +18,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-
-	"zettelstore.de/z/internal/web/adapter"
 )
 
 // MakeFaviconHandler creates an HTTP handler to retrieve the favicon.
@@ -41,7 +39,7 @@ func (wui *WebUI) MakeFaviconHandler(baseDir string) http.Handler {
 			return
 		}
 
-		if err = adapter.WriteData(w, data, ""); err != nil {
+		if err = wui.hc.WriteData(w, data, ""); err != nil {
 			wui.logger.Error("Write favicon", "err", err)
 		}
 	})

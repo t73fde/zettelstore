@@ -99,7 +99,7 @@ func (a *WebAPI) MakeQueryHandler(
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
 
-		if err = writeBuffer(w, &buf, contentType); err != nil {
+		if err = a.writeBuffer(w, &buf, contentType); err != nil {
 			a.logger.Error("write result buffer", "err", err)
 		}
 	})

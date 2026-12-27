@@ -67,7 +67,7 @@ func (a *WebAPI) MakePostCreateZettelHandler(createZettel *usecase.CreateZettel)
 			contentType = content.SXPFUTF8
 		}
 
-		h := adapter.PrepareHeader(w, contentType)
+		h := a.hc.PrepareHeader(w, contentType, http.StatusCreated)
 		h.Set(webapi.HeaderLocation, location.String())
 		w.WriteHeader(http.StatusCreated)
 		if _, err = w.Write(result); err != nil {
