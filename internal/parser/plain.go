@@ -27,23 +27,11 @@ import (
 )
 
 func parsePlain(inp *input.Input, _ *meta.Meta, syntax string, alst *sx.Pair) *sx.Pair {
-	result := sz.ParsePlainBlocks(inp, syntax)
-	if syntax == meta.ValueSyntaxHTML && alst.Assoc(SymAllowHTML) == nil {
-		zsx.WalkIt(removeHTMLVisitor{}, result, nil)
+	if syntax != meta.ValueSyntaxHTML || alst.Assoc(SymAllowHTML) == nil {
+		return sz.ParsePlainBlock(inp, syntax)
 	}
-	return result
+	return sz.ParseHTMLBlock(inp)
 }
-
-type removeHTMLVisitor struct{}
-
-func (removeHTMLVisitor) VisitItBefore(node *sx.Pair, _ *sx.Pair) bool {
-	if sym := zsx.NodeSymbol(node); zsx.SymVerbatimHTML.IsEqualSymbol(sym) {
-		node.SetCar(zsx.SymVerbatimCode)
-		return true
-	}
-	return false
-}
-func (removeHTMLVisitor) VisitItAfter(*sx.Pair, *sx.Pair) {}
 
 func parsePlainSVG(inp *input.Input, _ *meta.Meta, syntax string, _ *sx.Pair) *sx.Pair {
 	is := parseSVGInlines(inp, syntax)
