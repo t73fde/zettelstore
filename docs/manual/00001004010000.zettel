@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261204142752
+modified: 20261229225509
 
 The configuration file, specified by the ''-c CONFIGFILE'' [[command line option|00001004051000]], allows you to specify some startup options.
 These cannot be stored in a [[configuration zettel|00001004020000]] because they are needed before Zettelstore can start or because of security reasons.
@@ -67,13 +67,17 @@ The following keys are supported:
 
   Default: ""false""
 ; [!insecure-html|''insecure-html'']
-: Allows you to use HTML, e.g. within supported markup languages, even if this might introduce security-related problems.
-  However, HTML containing the ``<script>`` or the ``<iframe>`` tag is always ignored.
-  But due to ""clever"" ways of combining HTML, CSS, JavaScript, there might be some negative security consequences.
-  Please be aware of this!
+: Allows the use of HTML, e.g. within supported markup languages, even if this might introduce security-related problems.
+  HTML containing a ``<script>`` or ``<iframe>`` tag is always ignored.
+  However, JavaScript can also be embedded in other ways, e.g. in event attributes such as ``onclick`` or ``onerror``.
+  ""Clever"" combinations of HTML, CSS, and JavaScript might therefore have negative security consequences.
 
   Allowed values: ""html"" (allow zettel with [[syntax ""html""|00001008000000#html]]), ""markdown"" (""html"", plus allow inline HTML for Markdown markup only), ""zettelmarkup"" (""markdown"", plus allow inline HTML for Zettelmarkup).
-  Any other value is interpreted as ""secure"".
+  Any other value is interpreted as ""secure"" (do not render HTML code, interpret it as plain text).
+
+  Be aware that the content of a zettel with syntax ""html"" can still reach the user's browser unfiltered, if it is retrieved as a [[parsed zettel|00001012053600]] in [[plain encoding|00001012920531]].
+  The browser may then render it and execute embedded scripts, which could cause damage.
+  This setting does not protect against that.
 
   Default: ""secure"".
 ; [!listen-addr|''listen-addr'']

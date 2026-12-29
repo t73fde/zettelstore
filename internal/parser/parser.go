@@ -153,9 +153,10 @@ func init() {
 			IsASTParser:   true,
 			IsTextFormat:  true,
 			IsImageFormat: false,
-			Parse: func(inp *input.Input, _ *meta.Meta, _ string, _ *sx.Pair) *sx.Pair {
+			Parse: func(inp *input.Input, _ *meta.Meta, _ string, alst *sx.Pair) *sx.Pair {
+				allowHTML := alst.Assoc(SymAllowHTML) != nil
 				var zmkParser zmk.Parser
-				zmkParser.Initialize(inp) // TODO: add alst
+				zmkParser.Initialize(inp, allowHTML)
 				return zmkParser.Parse()
 			},
 		},
