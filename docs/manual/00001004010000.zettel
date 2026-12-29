@@ -4,7 +4,7 @@ role: manual
 tags: #configuration #manual #zettelstore
 syntax: zmk
 created: 20210126175322
-modified: 20261229225509
+modified: 20261229232638
 
 The configuration file, specified by the ''-c CONFIGFILE'' [[command line option|00001004051000]], allows you to specify some startup options.
 These cannot be stored in a [[configuration zettel|00001004020000]] because they are needed before Zettelstore can start or because of security reasons.
@@ -26,16 +26,27 @@ The following keys are supported:
 
   Default: ""0""
 ; [!asset-dir|''asset-dir'']
-: Allows you to specify a directory whose files are allowed to be transferred directly with the help of the web server.
+: Specifies a directory whose files are served directly by the web server.
   The URL prefix for these files is ''/assets/''.
-  You can use this if you want to transfer files that are too large for a zettel, such as presentation, PDF, music or video files.
+  You can use this to provide files that are too large for a zettel, such as presentations, PDF documents, music, or videos.
 
-  Files within the given directory will not be managed by Zettelstore.[^They will be managed by Zettelstore just in the very special case that the directory is one of the configured [[boxes|#box-uri-x]].]
+  These files can be read by anyone without logging in, even if authentication is enabled.
+  Do not put confidential data into this directory.
+  Symbolic links within the directory are followed, even if they point to files or directories outside of it.
+  Such targets become publicly readable, too.
 
-  If you specify only the URL prefix in your web client, the contents of the directory are listed.
-  To avoid this, create an empty file in the directory named ""index.html"".
+  Files within this directory are not managed by Zettelstore.[^They are managed by Zettelstore only in the very special case that the directory is also one of the configured [[boxes|#box-uri-x]]. Be aware that these zettel files can then be retrieved via ''/assets/'' without any authentication.]
 
-  Default: """", no asset directory is set, the URL prefix ''/assets/'' is invalid.
+  If you request a directory, e.g. the URL prefix ''/assets/'' itself, its contents are listed.
+  To avoid this, create an empty file named ""index.html"" in that directory.
+
+  Files are delivered unfiltered, and no security headers such as ''Content-Security-Policy'' are sent, not even for HTML or SVG files.
+  Such files may therefore execute scripts in the user's browser, regardless of the value of [[''insecure-html''|#insecure-html]].
+
+  A request for ''/favicon.ico'' returns the file ''favicon.ico'' of the asset directory.
+  Zettelstore has no favicon of its own: without ''asset-dir'' or without this file, the request results in a 404 error.
+
+  Default: """", no asset directory is set, and the URL prefix ''/assets/'' is invalid.
 ; [!base-url|''base-url'']
 : Sets the absolute base URL for the service.
 
