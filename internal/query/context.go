@@ -326,7 +326,7 @@ func (ct *contextTask) updateTagData(
 	if zids, found := ct.tagZids[tag]; found {
 		return zids
 	}
-	q := Parse(meta.KeyTags + webapi.SearchOperatorHas + tag + " " + webapi.OrderDirective + " " + meta.KeyID)
+	q := Parse(meta.KeyTags + webapi.SearchOperatorHas + tag)
 	ml, err := ct.port.SelectMeta(ctx, nil, q)
 	if err != nil {
 		logger.InfoContext(ctx, "Error in SelectMeta ignored", "error", err, "query", q)
